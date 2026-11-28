@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="European Train Driver - Official railway simulation hub.">
+    <title>European Train Driver | Official Railway Portal</title>
+    
+    <!-- Povezivanje CSS-a -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Učitavanje Firebase-a -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="dispatch-ticker">
+        <span class="signal-indicator"><span class="signal-dot"></span> SYSTEM ONLINE</span>
+        <span>•</span>
+        <span>EUROPEAN TRAIN DRIVER DISPATCH</span>
+        <span>•</span>
+        <span id="ticker-latest">CONNECTING TO SECURE CLOUD...</span>
+    </div>
+
+    <nav>
+        <div class="brand">🚆 European <span>Train Driver</span></div>
+        <button id="mod-btn" class="btn-mod">🔒 Moderator</button>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-badge">European Train Driver • Official Hub</div>
+        <h1>European <span>Train Driver</span></h1>
+        <p>Experience authentic European rail journeys, high-speed passenger expresses, heavy freight hauls, and realistic signaling straight from the locomotive cab.</p>
+    </header>
+
+    <div class="container">
+        <main>
+            <section id="mod-panel" class="mod-panel glass-panel">
+                <h2>➕ Dispatch New YouTube Video</h2>
+                <form id="video-form">
+                    <div class="mod-grid">
+                        <input type="url" id="video-url" placeholder="Paste YouTube video link here..." required>
+                        <select id="video-category">
+                            <option value="High-Speed Rail">🚄 High-Speed Rail</option>
+                            <option value="Freight & Heavy Haul">🚂 Freight & Heavy Haul</option>
+                            <option value="Cab View">🎥 Cab View</option>
+                            <option value="Scenic Routes">🏔️ Scenic Routes</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="publish-btn" class="btn-primary">Publish Video</button>
+                </form>
+            </section>
+
+            <section class="control-bar glass-panel">
+                <input type="text" id="search-box" placeholder="🔍 Search railway routes, locomotives, or video titles...">
+                <div class="tabs" id="category-tabs">
+                    <button class="tab-btn active" data-cat="All">All Rides</button>
+                    <button class="tab-btn" data-cat="Watch Later">🕒 Watch Later</button> 
+                    <button class="tab-btn" data-cat="High-Speed Rail">🚄 High-Speed Rail</button>
+                    <button class="tab-btn" data-cat="Freight & Heavy Haul">🚂 Freight</button>
+                    <button class="tab-btn" data-cat="Cab View">🎥 Cab View</button>
+                </div>
+            </section>
+            
+            <section id="video-feed"></section>
+        </main>
+
+        <aside>
+            <div class="widget glass-panel">
+                <h3>📊 Station Telemetry</h3>
+                <div class="telemetry-grid">
+                    <div class="telemetry-box"><div class="telemetry-val" id="stat-videos">0</div><div class="telemetry-lbl">Published</div></div>
+                    <div class="telemetry-box"><div class="telemetry-val" id="stat-views">0</div><div class="telemetry-lbl">Total Views</div></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modali (Prozori koji iskaču) -->
+    <div id="theater-modal" class="modal-backdrop">
+        <div class="theater-wrapper">
+            <button class="btn-close-theater" id="btn-close-theater">✕</button>
+            <div class="theater-container">
+                <iframe id="theater-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 class="modal-title">🔑 Moderator Access</h3>
+            <form id="login-form">
+                <div class="form-group">
+                    <input type="email" id="mod-email" placeholder="Enter email..." required class="mb-1">
+                    <input type="password" id="mod-pass" placeholder="Enter password..." required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btn-close-login" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="submit-login-btn" class="btn-primary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="comments-modal" class="modal-backdrop">
+        <div class="modal-card modal-card-large">
+            <h3 class="modal-title">💬 Dispatch Communications</h3>
+            <div id="comments-list" class="comments-list"></div>
+            <form id="comment-form">
+                <div class="form-group">
+                    <input type="text" id="comment-name" placeholder="Tvoje Ime (npr. LocoMaster99)" required class="mb-1">
+                    <textarea id="comment-text" placeholder="Napiši komentar na ovaj video..." required rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btn-close-comments" class="btn-secondary">Close</button>
+                    <button type="submit" class="btn-primary">Post Comment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Povezivanje JavaScript-a -->
+    <script src="app.js"></script>
+</body>
+</html>
