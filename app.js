@@ -22,55 +22,64 @@ let currentCommentDocId = null;
 const videoFeed = document.getElementById("video-feed");
 videoFeed.innerHTML = `<div class="skeleton-card"></div><div class="skeleton-card"></div>`;
 
-// Slušanje Firestore baze u realnom vremenu
+// ŽELEZNIČKI SAT (Live Clock)
+function updateClock() {
+    const now = new Date();
+    document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-GB');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Slušanje Firestore baze
 db.collection("videos").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
     videos = [];
     snapshot.forEach((doc) => { videos.push({ id: doc.id, ...doc.data() }); });
     renderVideos();
 });
 
-// Promena statusa autentifikacije
+// Promena statusa prijave
 auth.onAuthStateChanged((user) => {
     isModerator = !!user;
     const modBtn = document.getElementById("mod-btn");
     const modPanel = document.getElementById("mod-panel");
     
-    modBtn.textContent = isModerator ? "🔓 Logout (Mod)" : "🔒 Moderator";
+    modBtn.textContent = isModerator ? "🔓 Odjavi se (Mod)" : "🔒 Moderator";
+    if (isModerator) modPanel.classList.add("show");
+    else modPanel.classList.remove("show");
     
-    if (isModerator) {
-        modPanel.classList.add("show");
-    } else {
-        modPanel.classList.remove("show");
-    }
     renderVideos();
 });
 
-// LOGOVANJE - Obrađuje formu i hvata greške
-document.getElementById("login-form").addEventListener("submit", (e) => {
-    e.preventDefault(); 
+// LOGOVANJE (Ovo sada radi besprekorno jer nema <form> taga!)
+document.getElementById("submit-login-btn").addEventListener("click", () => {
     const email = document.getElementById("mod-email").value.trim();
     const pass = document.getElementById("mod-pass").value.trim();
     
+    if(!email || !pass) {
+        showToast("Unesi email i lozinku!", "warning");
+        return;
+    }
+
     auth.signInWithEmailAndPassword(email, pass).then(() => {
         document.getElementById('login-modal').classList.remove('show');
-        document.getElementById("login-form").reset();
-        showToast("Welcome to Dispatch, Moderator!", "success");
+        document.getElementById("mod-email").value = "";
+        document.getElementById("mod-pass").value = "";
+        showToast("Dobrodošao nazad, Dispečeru!", "success");
     }).catch((error) => {
         console.error("Firebase Login Error:", error);
         showToast("Greška pri prijavi: " + error.message, "error");
     });
 });
 
-// Otvaranje modala i odjavljivanje
+// Dugmad za otvaranje/zatvaranje modala
 document.getElementById("mod-btn").addEventListener("click", () => {
     if (isModerator) {
-        auth.signOut().then(() => showToast("Logged out successfully."));
+        auth.signOut().then(() => showToast("Odjavljen si iz sistema."));
     } else {
         document.getElementById('login-modal').classList.add('show');
     }
 });
 
-// Zatvaranje svih modala
 document.getElementById("btn-close-login").addEventListener("click", () => {
     document.getElementById('login-modal').classList.remove('show');
 });
@@ -82,18 +91,21 @@ document.getElementById("btn-close-theater").addEventListener("click", () => {
 
 document.getElementById("btn-close-comments").addEventListener("click", () => {
     document.getElementById('comments-modal').classList.remove('show'); 
-    document.getElementById('comment-form').reset();
+    document.getElementById('comment-name').value = "";
+    document.getElementById('comment-text').value = "";
 });
 
-// Dodavanje novog videa
-document.getElementById("video-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
+// DODAVANJE NOVOG VIDEA
+document.getElementById("publish-btn").addEventListener("click", async () => {
     if (!isModerator) return;
     const urlVal = document.getElementById("video-url").value.trim();
     const catVal = document.getElementById("video-category").value;
     const ytId = urlVal.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|v=)([^#&?]*).*/)?.[2];
     
-    if (!ytId) return showToast("❌ Invalid YouTube URL!", "error");
+    if (!ytId) {
+        showToast("❌ Neispravan YouTube link!", "error");
+        return;
+    }
 
     try {
         const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(urlVal)}`);
@@ -103,18 +115,19 @@ document.getElementById("video-form").addEventListener("submit", async (e) => {
             likes: 0, views: 0, comments: [], featured: false,
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
-        document.getElementById("video-form").reset();
-        showToast("Video published successfully!", "success");
+        document.getElementById("video-url").value = "";
+        showToast("Ruta je uspešno dodata na mrežu!", "success");
     } catch (err) { 
-        showToast("Error publishing video.", "error"); 
+        showToast("Greška pri dodavanju rute.", "error"); 
     }
 });
 
-// Kontrole videa (Delegacija događaja za bolju sigurnost)
+// KONTROLE VIDEA (Delegacija)
 document.getElementById("video-feed").addEventListener("click", (e) => {
     const target = e.target;
-    
     const thumb = target.closest(".preview-thumb");
+    
+    // Pokretanje bioskopa
     if (thumb) {
         const videoId = thumb.getAttribute("data-videoid");
         const docId = thumb.getAttribute("data-docid");
@@ -126,6 +139,7 @@ document.getElementById("video-feed").addEventListener("click", (e) => {
         return;
     }
 
+    // Akcije
     if (target.classList.contains("btn-like")) {
         db.collection("videos").doc(target.dataset.docid).update({ likes: parseInt(target.dataset.likes) + 1 });
     } else if (target.classList.contains("btn-comment")) {
@@ -137,36 +151,36 @@ document.getElementById("video-feed").addEventListener("click", (e) => {
         const docId = target.dataset.docid;
         if(watchLaterList.includes(docId)) { 
             watchLaterList = watchLaterList.filter(id => id !== docId); 
-            showToast("Removed from Watch Later", "warning"); 
+            showToast("Uklonjeno iz liste", "warning"); 
         } else { 
             watchLaterList.push(docId); 
-            showToast("Added to Watch Later", "success"); 
+            showToast("Dodato u Gledaj Kasnije", "success"); 
         }
         localStorage.setItem('etd_watch_later', JSON.stringify(watchLaterList)); 
         renderVideos();
-    } else if (target.classList.contains("btn-delete") && confirm("Jesi li siguran da želiš da obrišeš ovaj video?")) {
+    } else if (target.classList.contains("btn-delete") && confirm("Brisanje rute? Da li si siguran?")) {
         db.collection("videos").doc(target.dataset.docid).delete();
     } else if (target.classList.contains("btn-feature")) {
         db.collection("videos").doc(target.dataset.docid).update({ featured: target.dataset.featured === "false" });
     }
 });
 
-// Dinamički prikaz video kartica
+// RENDER KARTICA
 function renderVideos() {
     videoFeed.innerHTML = "";
     document.getElementById("stat-videos").textContent = videos.length;
     document.getElementById("stat-views").textContent = videos.reduce((acc, item) => acc + (item.views || 0), 0);
-    if (videos.length > 0) document.getElementById("ticker-latest").textContent = `LATEST: ${videos[0].title.toUpperCase()}`;
+    if (videos.length > 0) document.getElementById("ticker-latest").textContent = `ZADNJE DODATO: ${videos[0].title.toUpperCase()}`;
 
     let filtered = videos.filter(v => {
         const searchMatch = v.title.toLowerCase().includes(searchQuery.toLowerCase());
-        if (activeCategory === "Watch Later") return watchLaterList.includes(v.id) && searchMatch;
+        if (activeCategory === "Gledaj kasnije") return watchLaterList.includes(v.id) && searchMatch;
         return (activeCategory === "All" || v.category === activeCategory) && searchMatch;
     });
     filtered.sort((a, b) => (b.featured === true) - (a.featured === true));
 
     if (filtered.length === 0) {
-        videoFeed.innerHTML = `<div class="glass-panel empty-msg"><p>Nije pronađen nijedan video za ovu kategoriju.</p></div>`;
+        videoFeed.innerHTML = `<div class="glass-panel empty-msg"><p>Nema dostupnih ruta.</p></div>`;
         return;
     }
 
@@ -174,10 +188,10 @@ function renderVideos() {
         const card = document.createElement("article");
         card.className = `video-card glass-panel ${item.featured ? "featured" : ""}`;
 
-        const ribbon = item.featured ? `<div class="featured-ribbon"><span>⭐ Featured Dispatch</span></div>` : "";
+        const ribbon = item.featured ? `<div class="featured-ribbon"><span>⭐ Hitna Ruta</span></div>` : "";
         const isWatchLater = watchLaterList.includes(item.id);
         const commentsCount = item.comments ? item.comments.length : 0;
-        const modControls = isModerator ? `<button class="btn-icon btn-feature" data-docid="${item.id}" data-featured="${item.featured}">${item.featured ? "⭐ Unfeature" : "☆ Feature"}</button><button class="btn-icon btn-danger btn-delete" data-docid="${item.id}">Delete</button>` : "";
+        const modControls = isModerator ? `<button class="btn-icon btn-feature" data-docid="${item.id}" data-featured="${item.featured}">${item.featured ? "⭐ Skini Istaknuto" : "☆ Istakni"}</button><button class="btn-icon btn-danger btn-delete" data-docid="${item.id}">Obriši</button>` : "";
 
         card.innerHTML = `
             ${ribbon}
@@ -186,13 +200,13 @@ function renderVideos() {
                 <div class="play-overlay-btn">▶</div>
             </div>
             <div class="card-body">
-                <div class="card-meta"><span>📂 ${item.category} &nbsp;|&nbsp; 👁️ ${item.views || 0} Pregleda</span><span>🚆 European Train Driver</span></div>
+                <div class="card-meta"><span>📂 ${item.category} &nbsp;|&nbsp; 👁️ ${item.views || 0} Pregleda</span></div>
                 <h3>${item.title}</h3>
                 <div class="card-footer">
                     <div class="btn-group">
                         <button class="btn-icon btn-like" data-docid="${item.id}" data-likes="${item.likes || 0}">👍 (${item.likes || 0})</button>
                         <button class="btn-icon btn-comment" data-docid="${item.id}">💬 (${commentsCount})</button>
-                        <button class="btn-icon btn-watch-later" data-docid="${item.id}">${isWatchLater ? '➖ Remove' : '🕒 Watch Later'}</button>
+                        <button class="btn-icon btn-watch-later" data-docid="${item.id}">${isWatchLater ? '➖' : '🕒'}</button>
                     </div>
                     <div class="btn-group">${modControls}</div>
                 </div>
@@ -202,15 +216,23 @@ function renderVideos() {
     });
 }
 
-// Komentari
-document.getElementById('comment-form').addEventListener('submit', (e) => {
-    e.preventDefault();
+// SLANJE KOMENTARA
+document.getElementById('submit-comment-btn').addEventListener('click', () => {
     if(!currentCommentDocId) return;
     const name = document.getElementById('comment-name').value.trim();
     const text = document.getElementById('comment-text').value.trim();
-    db.collection('videos').doc(currentCommentDocId).update({ comments: firebase.firestore.FieldValue.arrayUnion({ name, text }) }).then(() => {
-        document.getElementById('comment-form').reset(); 
-        showToast("Komentar je uspešno poslat!", "success");
+    
+    if(!name || !text) {
+        showToast("Unesi ime i komentar.", "warning");
+        return;
+    }
+
+    db.collection('videos').doc(currentCommentDocId).update({ 
+        comments: firebase.firestore.FieldValue.arrayUnion({ name, text }) 
+    }).then(() => {
+        document.getElementById('comment-name').value = "";
+        document.getElementById('comment-text').value = "";
+        showToast("Izveštaj je uspešno poslat!", "success");
         const video = videos.find(v => v.id === currentCommentDocId);
         const updatedComments = [...(video.comments || []), { name, text }];
         renderCommentsList(updatedComments);
@@ -220,13 +242,13 @@ document.getElementById('comment-form').addEventListener('submit', (e) => {
 function renderCommentsList(commentsArray) {
     const list = document.getElementById('comments-list');
     if(commentsArray.length === 0) { 
-        list.innerHTML = '<p class="empty-msg">Još uvek nema komentara. Budi prvi!</p>'; 
+        list.innerHTML = '<p class="empty-msg">Kanal je prazan. Pošalji prvi izveštaj.</p>'; 
         return; 
     }
     list.innerHTML = commentsArray.map(c => `<div class="comment-item"><strong class="comment-author">${c.name}</strong><p class="comment-text">${c.text}</p></div>`).join('');
 }
 
-// UI Pomagači
+// UI TOAST
 function showToast(msg, type='success') {
     const t = document.createElement('div'); t.className = `toast ${type}`; t.textContent = msg;
     document.getElementById("toast-container").appendChild(t);
