@@ -1,0 +1,49 @@
+@keyframes pulseSub {
+    0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(225, 29, 72, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+}
+@keyframes pulseGreen { 
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); } 
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } 
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cascadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+/* GPS RADAR ANIMATIONS */
+.route-tracker { margin-top: 20px; }
+.route-stations { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;}
+.route-line { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin: 15px 0; position: relative; overflow: hidden; }
+.train-dot { width: 20px; height: 4px; background: var(--signal-yellow); position: absolute; left: 0; box-shadow: 0 0 15px var(--signal-yellow); animation: moveTrain 15s ease-in-out infinite alternate; border-radius: 2px;}
+@keyframes moveTrain { 0% { left: 0; } 100% { left: calc(100% - 20px); } }
+.route-status { color: var(--terminal-green); font-size: 0.8rem; font-family: 'Courier New', monospace; text-align: center; margin-top: 15px; animation: blink 2s infinite; font-weight: bold;}
+@keyframes blink { 0%, 100% {opacity: 1;} 50% {opacity: 0.5;} }
+
+.radar-container { position: relative; width: 140px; height: 140px; background: rgba(16, 185, 129, 0.05); border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 50%; margin: 1.5rem auto; overflow: hidden; box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.1); }
+.radar-sweep { position: absolute; top: 50%; left: 50%; width: 70px; height: 70px; background: conic-gradient(from 0deg, transparent 70%, rgba(16, 185, 129, 0.6) 100%); transform-origin: 0 0; animation: radarSpin 4s linear infinite; }
+@keyframes radarSpin { to { transform: rotate(360deg); } }
+.radar-dot { position: absolute; width: 5px; height: 5px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px #fff; opacity: 0; animation: radarPing 4s infinite; }
+.dot-1 { top: 30%; left: 60%; animation-delay: 0.5s; }
+.dot-2 { top: 70%; left: 30%; animation-delay: 2.5s; }
+.dot-3 { top: 40%; left: 20%; animation-delay: 1.5s; }
+@keyframes radarPing { 0% { opacity: 0; transform: scale(0.5); } 10% { opacity: 1; transform: scale(1.5); } 20% { opacity: 0; transform: scale(1); } 100% { opacity: 0; } }
+
+/* BOOT SEQUENCE */
+.boot-sequence { position: fixed; inset: 0; background: #050507; z-index: 10000; display: flex; justify-content: center; align-items: center; text-align: center; font-family: 'Courier New', monospace; color: var(--station-red); transition: opacity 0.8s ease; }
+.boot-sequence.hidden { opacity: 0; pointer-events: none; }
+.spinner { width: 70px; height: 70px; border: 4px solid rgba(225, 29, 72, 0.1); border-top-color: var(--station-red); border-radius: 50%; animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite; margin: 0 auto 2.5rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* GLITCH CAMERA */
+.glitch-overlay {
+    position: absolute; inset: 0; pointer-events: none; z-index: 10001; opacity: 0;
+    background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/noise.png');
+}
+.cinema-mode.connecting .glitch-overlay { animation: cameraGlitch 1.2s ease-out; }
+@keyframes cameraGlitch {
+    0% { opacity: 0.8; filter: invert(1); }
+    20% { opacity: 0.3; filter: invert(0); transform: translateX(10px); }
+    40% { opacity: 0.6; filter: invert(1); transform: translateX(-10px); }
+    100% { opacity: 0; filter: none; transform: translateX(0); }
+}

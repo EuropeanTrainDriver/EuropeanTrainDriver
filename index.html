@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="European Train Driver - Official world-class railway simulation hub.">
-    <title>European Train Driver | Elite Railway Portal</title>
+    <title>European Train Driver | Premium Simulation Portal</title>
+    
+    <!-- ISPRAVLJENO: Povezivanje CSS fajlova u istom folderu -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
     
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -13,7 +16,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
-    <!-- ATMOSPHERIC LAYERS & TUNNEL -->
+    <!-- 🌟 ATMOSPHERIC LAYERS -->
     <div class="dynamic-bg"></div>
     <div class="steam-layer"></div>
     <div class="weather-overlay" id="weather-overlay"></div>
@@ -26,28 +29,36 @@
     <div class="vignette-overlay"></div>
     <div class="embers-overlay"></div> 
 
-    <!-- SIFA EMERGENCY ALARM OVERLAY -->
+    <!-- 🌟 SIFA EMERGENCY ALARM -->
     <div class="emergency-alarm-overlay" id="emergency-alarm">
-        <div class="alarm-text">EMERGENCY STOP<br>SIFA ACTIVATED</div>
+        <div class="alarm-text">EMERGENCY STOP<br><span style="font-size: 0.5em;">SIFA ACTIVATED</span></div>
     </div>
 
-    <!-- ADVANCED CAB CONTROLS: HUD, GAUGES, THROTTLE & BRAKE -->
+    <!-- 🌟 ADVANCED CAB CONTROLS HUD -->
     <div class="hud-container hide-mobile">
+        <div class="cab-switches glass-panel-light">
+            <button id="btn-cab-light" class="cab-switch-btn" title="Cab Light">💡</button>
+            <button id="btn-tunnel" class="cab-switch-btn" title="Tunnel Mode">🚇</button>
+            <button id="btn-wipers" class="cab-switch-btn" title="Wipers">🧽</button>
+            <button id="btn-weather" class="cab-switch-btn" title="Rain">🌧️</button>
+        </div>
+
         <div class="hud-gauges-wrapper">
-            <div class="hud-gauge">
+            <div class="hud-gauge glass-panel-light">
                 <div class="speed-value" id="traction-val">000</div>
                 <div class="speed-unit">kN TRACT</div>
             </div>
-            <div class="hud-speedometer">
+            <div class="hud-speedometer glass-panel-light">
                 <div class="speed-value" id="speed-val">000</div>
                 <div class="speed-unit">KM/H</div>
             </div>
-            <div class="hud-gauge">
+            <div class="hud-gauge glass-panel-light">
                 <div class="speed-value" id="brake-val" style="color: var(--terminal-green);">5.0</div>
                 <div class="speed-unit">BAR BRAKE</div>
             </div>
         </div>
-        <div class="throttle-ui">
+        
+        <div class="throttle-ui glass-panel-light">
             <div class="throttle-track">
                 <div class="throttle-handle" id="throttle-handle">≡</div>
             </div>
@@ -65,7 +76,7 @@
         </div>
     </div>
 
-    <!-- AUDIO ENGINES -->
+    <!-- AUDIO ELEMENTS -->
     <audio id="sound-chat" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
     <audio id="sound-horn" src="https://assets.mixkit.co/active_storage/sfx/1077/1077-preview.mp3" preload="auto"></audio>
     <audio id="sound-announce" src="https://assets.mixkit.co/active_storage/sfx/2481/2481-preview.mp3" preload="auto"></audio>
@@ -73,7 +84,7 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- TOP DISPATCH TICKER (LED MATRIX) -->
+    <!-- 🌟 TOP DISPATCH TICKER (PREMIUM LED MATRIX) -->
     <div class="dispatch-ticker">
         <span class="signal-indicator"><span class="signal-dot"></span> SECURE UPLINK</span>
         <span>•</span>
@@ -82,12 +93,11 @@
         <span style="color: #fff;">SYNC TIME: <span id="dispatch-clock">00:00:00</span></span>
     </div>
 
-    <!-- INDUSTRIAL NAVIGATION -->
+    <!-- 🌟 PREMIUM GLASS NAVIGATION -->
     <nav class="top-nav glass-panel-nav" id="main-nav">
         <div class="brand">
-            <!-- TVOJA YOUTUBE SLIKA -->
             <img id="yt-profile-pic" src="image_a12c93.jpg" alt="ETD Logo" class="brand-logo">
-            🚆 ETD <span>Network</span>
+            🚆 ETD <span style="font-weight: 300;">Network</span>
         </div>
         
         <button id="mobile-menu-toggle" class="mobile-menu-btn">☰</button>
@@ -101,18 +111,12 @@
                 <li><button class="nav-item" data-target="section-about">Data</button></li>
             </ul>
             <div class="nav-actions">
-                <!-- CAB SWITCHES -->
-                <button id="btn-cab-light" class="btn-secondary nav-btn-small" style="font-weight:900;">💡 Light</button>
-                <button id="btn-tunnel" class="btn-secondary nav-btn-small" style="font-weight:900;">🚇 Tunnel</button>
-                <button id="btn-wipers" class="btn-secondary nav-btn-small" style="font-weight:900;">🧽 Wipers</button>
-                <button id="btn-weather" class="btn-secondary nav-btn-small" style="font-weight:900;">🌧️ Weather</button>
-                
                 <div class="global-radio-container">
                     <span class="radio-icon">📻</span>
                     <audio id="station-radio" controls volume="0.5" class="custom-audio-player"></audio>
                 </div>
                 
-                <a href="https://www.youtube.com/@EuropeanTrainDriver" target="_blank" class="btn-yt-subscribe nav-btn-small">▶ YouTube</a>
+                <a href="https://www.youtube.com/@EuropeanTrainDriver" target="_blank" class="btn-yt-subscribe nav-btn-small">▶ Subscribe</a>
                 <button id="btn-follow-site" class="btn-follow nav-btn-small">⭐ Follow</button>
                 <button id="mod-btn" class="btn-mod nav-btn-small">🔒 Access</button>
             </div>
@@ -138,7 +142,7 @@
                     <div class="mod-form-wrapper" style="margin-bottom: 2rem;">
                         <div class="mod-grid">
                             <input type="url" id="video-url" placeholder="Enter YouTube URL..." required>
-                            <select id="video-category">
+                            <select id="video-category" class="glass-input">
                                 <option value="High-Speed Rail">🚄 High-Speed Rail</option>
                                 <option value="Freight Trains">🚂 Freight Trains</option>
                                 <option value="Cab View">🎥 Cab View</option>
@@ -153,14 +157,14 @@
                     <h3 class="mod-subtitle">2. Global Radio Frequency</h3>
                     <div class="mod-form-wrapper">
                         <div class="mod-grid">
-                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (must be HTTPS)...">
+                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (must be HTTPS)..." class="glass-input">
                             <button id="set-radio-btn" class="btn-secondary">Lock Frequency</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="control-bar glass-panel">
-                    <input type="text" id="search-box" placeholder="🔍 Search network database...">
+                    <input type="text" id="search-box" placeholder="🔍 Search network database..." class="glass-input">
                     <div class="tabs" id="category-tabs">
                         <button class="tab-btn active" data-cat="All">All Operations</button>
                         <button class="tab-btn" data-cat="High-Speed Rail">🚄 High-Speed</button>
@@ -182,12 +186,12 @@
                         <div class="telemetry-lbl">Active Routes</div>
                     </div>
                     <div class="telemetry-box">
-                        <div class="telemetry-val" id="stat-views">0</div>
-                        <div class="telemetry-lbl">Global Views</div>
-                    </div>
-                    <div class="telemetry-box">
                         <div class="telemetry-val" id="stat-followers">0</div>
-                        <div class="telemetry-lbl">Verified Drivers</div>
+                        <div class="telemetry-lbl">Official Subscribers</div>
+                    </div>
+                    <div class="telemetry-box online-telemetry-box">
+                        <div class="telemetry-val glow-green" id="stat-online">1</div>
+                        <div class="telemetry-lbl">Currently Online</div>
                     </div>
                 </div>
 
@@ -222,17 +226,15 @@
     <section id="section-timetable" class="page-section container">
         <div class="full-width-panel">
             <h2 class="section-title">⏱️ Station Departure Board</h2>
-            
             <div id="mod-timetable-panel" class="mod-panel glass-panel mod-only-element">
                 <h3>➕ Input Scheduled Departure</h3>
                 <div class="mod-grid">
-                    <input type="text" id="route-name" placeholder="Train/Route (e.g. ICE 3 - Frankfurt)...">
-                    <input type="datetime-local" id="route-time">
+                    <input type="text" id="route-name" placeholder="Train/Route (e.g. ICE 3 - Frankfurt)..." class="glass-input">
+                    <input type="datetime-local" id="route-time" class="glass-input">
                     <button type="button" id="add-schedule-btn" class="btn-primary">Upload to Board</button>
                 </div>
             </div>
-
-            <div class="departure-board">
+            <div class="departure-board glass-panel">
                 <div class="board-header">
                     <span>Dep. Time</span>
                     <span>Destination / Train</span>
@@ -247,34 +249,30 @@
     <section id="section-gallery" class="page-section container">
         <div class="full-width-panel">
             <h2 class="section-title">📸 Spotting Archives</h2>
-            
             <div id="mod-gallery-panel" class="mod-panel glass-panel mod-only-element">
                 <h3>➕ Store Image</h3>
                 <div class="mod-grid">
-                    <input type="url" id="image-url" placeholder="Direct Image URL (jpg/png)...">
+                    <input type="url" id="image-url" placeholder="Direct Image URL (jpg/png)..." class="glass-input">
                     <button type="button" id="add-image-btn" class="btn-primary">Store in Archive</button>
                 </div>
             </div>
-
             <div id="image-gallery-grid" class="gallery-grid"></div>
         </div>
     </section>
 
     <!-- SECTION: CHAT -->
     <section id="section-chat" class="page-section container">
-        <div class="chat-container glass-panel">
+        <div class="chat-container glass-panel" style="padding: 0;">
             <div class="chat-header">
                 <h2>💬 Dispatch Comms Terminal</h2>
             </div>
-
-            <div id="mod-soundboard" class="mod-panel glass-panel mod-only-element" style="margin: 0; border-top:none; border-bottom: 2px solid var(--station-red);">
-                <h3 style="color:var(--station-red); font-size: 1rem;">🎛️ Terminal SFX Override (Global)</h3>
+            <div id="mod-soundboard" class="mod-panel mod-only-element" style="padding: 1rem 1.5rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--glass-border);">
+                <h3 style="color:var(--station-red); font-size: 1rem; margin-bottom: 10px;">🎛️ Terminal SFX Override (Global)</h3>
                 <div class="tabs">
-                    <button id="sfx-horn" class="btn-primary nav-btn-small" style="background:var(--station-red); color:#fff; border-color:var(--station-red);">🚂 Horn</button>
-                    <button id="sfx-announce" class="btn-primary nav-btn-small" style="background:var(--signal-yellow); color:#000; border-color:var(--signal-yellow);">📢 Announce</button>
+                    <button id="sfx-horn" class="btn-primary nav-btn-small">🚂 Horn</button>
+                    <button id="sfx-announce" class="btn-secondary nav-btn-small" style="color: var(--signal-yellow); border-color: var(--signal-yellow);">📢 Announce</button>
                 </div>
             </div>
-            
             <div class="chat-layout">
                 <div class="chat-main">
                     <div id="chat-messages" class="chat-messages terminal-bg">
@@ -286,14 +284,19 @@
                             <span class="emoji">🛤️</span> <span class="emoji">🚨</span> <span class="emoji">⚠️</span>
                         </div>
                         <div class="input-row">
-                            <input type="text" id="chat-nickname" placeholder="Callsign..." class="chat-nick" maxlength="15">
-                            <input type="text" id="chat-input" placeholder="Transmit data..." class="chat-text" disabled>
+                            <input type="text" id="chat-nickname" placeholder="Callsign..." class="chat-nick glass-input" maxlength="15">
+                            <input type="text" id="chat-input" placeholder="Transmit data..." class="chat-text glass-input" disabled>
                             <button id="send-chat-btn" class="btn-primary" disabled>SEND</button>
                         </div>
                     </div>
                 </div>
                 <div class="chat-sidebar terminal-sidebar">
-                    <h3>🟢 Active Drivers</h3>
+                    <div class="driver-license hidden-for-users" id="driver-license">
+                        <h4>DRIVER ID</h4>
+                        <div id="license-name">UNKNOWN</div>
+                        <div class="barcode">||| || ||| | |||</div>
+                    </div>
+                    <h3 style="margin-top: 20px;">🟢 Dispatch Voice Channel</h3>
                     <ul id="online-users-list" class="online-list"></ul>
                 </div>
             </div>
@@ -311,6 +314,21 @@
         </div>
     </section>
 
+    <!-- SUBSCRIBE MODAL -->
+    <div id="subscribe-modal" class="modal-backdrop">
+        <div class="modal-card glass-panel">
+            <h3 class="modal-title" style="color: var(--signal-yellow); font-size: 1.5rem;">⭐ Become an Official Driver</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Subscribe with your email to receive direct dispatches and updates.</p>
+            <div class="form-wrapper">
+                <input type="email" id="sub-email" placeholder="Your best email address..." class="glass-input mb-1" required>
+                <div class="form-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="button" id="btn-close-sub" class="btn-secondary" style="flex:1;">Cancel</button>
+                    <button type="button" id="btn-submit-sub" class="btn-primary" style="flex:1; background:var(--signal-yellow); color:#000;">Subscribe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- THEATER MODAL -->
     <div id="theater-modal" class="modal-backdrop cinema-mode">
         <div class="glitch-overlay"></div> 
@@ -324,19 +342,21 @@
 
     <!-- LOGIN MODAL -->
     <div id="login-modal" class="modal-backdrop">
-        <div class="modal-card">
-            <h3 class="modal-title" style="color: var(--station-red);">⚠️ Restricted Access</h3>
-            <div class="form-wrapper">
-                <input type="email" id="mod-email" placeholder="Dispatcher Email..." class="mb-1">
-                <input type="password" id="mod-pass" placeholder="Authorization Code..." class="mb-1">
-                <div class="form-actions">
-                    <button type="button" id="btn-close-login" class="btn-secondary">Abort</button>
-                    <button type="button" id="submit-login-btn" class="btn-primary" style="background:var(--station-red); color:#fff; border-color:#991b1b;">Authenticate</button>
+        <div class="modal-card glass-panel">
+            <h3 class="modal-title" style="color: var(--station-red); font-size: 1.5rem;">⚠️ Restricted Access</h3>
+            <div class="form-wrapper" style="margin-top: 15px;">
+                <input type="email" id="mod-email" placeholder="Dispatcher Email..." class="glass-input mb-1">
+                <input type="password" id="mod-pass" placeholder="Authorization Code..." class="glass-input mb-1">
+                <div class="form-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="button" id="btn-close-login" class="btn-secondary" style="flex:1;">Abort</button>
+                    <button type="button" id="submit-login-btn" class="btn-primary" style="flex:1; background:var(--station-red); color:#fff;">Authenticate</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- ISPRAVLJENO: Skripte se ucitavaju iz istog foldera -->
+    <script src="audioEngine.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
