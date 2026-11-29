@@ -14,9 +14,9 @@
 </head>
 <body>
     <!-- ATMOSPHERIC LAYERS -->
+    <div class="dynamic-bg"></div>
     <div class="film-grain"></div>
     <div class="vignette-overlay"></div>
-    <div class="dynamic-bg"></div>
 
     <div id="boot-sequence" class="boot-sequence">
         <div class="boot-content">
@@ -36,7 +36,7 @@
     <!-- PREMIUM NAVIGATION -->
     <nav class="top-nav glass-panel-nav">
         <div class="brand">
-            <!-- YOUTUBE PROFILE PICTURE (Povezano sa tvojom slikom) -->
+            <!-- YOUTUBE PROFILE PICTURE -->
             <img id="yt-profile-pic" src="image_a12c93.jpg" alt="ETD Logo" class="brand-logo">
             🚆 ETD <span>Network</span>
         </div>
@@ -52,9 +52,10 @@
                 <li><button class="nav-item" data-target="section-about">About</button></li>
             </ul>
             <div class="nav-actions">
+                <!-- GLOBAL RADIO PLAYER -->
                 <div class="global-radio-container">
                     <span class="radio-icon">📻</span>
-                    <audio id="station-radio" controls volume="0.3" class="custom-audio-player">
+                    <audio id="station-radio" controls volume="0.5" class="custom-audio-player">
                         <source id="radio-source" src="" type="audio/mpeg">
                     </audio>
                 </div>
@@ -78,6 +79,7 @@
 
         <div class="container">
             <main>
+                <!-- MODERATOR PANELS -->
                 <div id="mod-panel" class="mod-panel glass-panel hidden-for-users">
                     <h2>➕ Dispatcher Control Hub</h2>
                     
@@ -100,7 +102,7 @@
                     <h3 class="mod-subtitle">2. Global Radio Settings</h3>
                     <div class="mod-form-wrapper">
                         <div class="mod-grid">
-                            <input type="url" id="radio-url-input" placeholder="Radio Stream URL (MUST end in .mp3)...">
+                            <input type="url" id="radio-url-input" placeholder="Radio Stream URL (.mp3 or stream link, NO YouTube)...">
                             <button id="set-radio-btn" class="btn-secondary">Set Global Radio</button>
                         </div>
                     </div>

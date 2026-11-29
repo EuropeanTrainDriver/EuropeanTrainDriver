@@ -32,8 +32,10 @@ window.addEventListener('load', () => {
 db.collection("settings").doc("radio").onSnapshot((doc) => {
     if(doc.exists) {
         const player = document.getElementById("station-radio");
-        if(player.src !== doc.data().url) {
-            player.src = doc.data().url;
+        const newUrl = doc.data().url;
+        if(player.src !== newUrl) {
+            player.src = newUrl;
+            player.load(); // CRUCIAL FIX: Primorava pregledač da učita novi audio stream
             showToast("Global Radio Station Updated!", "success");
         }
     }
@@ -43,9 +45,9 @@ document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
     
-    // Debugging/Error Handling: Provera da li korisnik ubacuje YT link
+    // Provera za Youtube Linkove
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
-        showToast("ERROR: You cannot use YouTube links for the radio. Must be a direct stream (e.g. .mp3, Icecast).", "error");
+        showToast("ERROR: Ne možete koristiti YouTube linkove za radio. Ubacite direktan stream link.", "error");
         return;
     }
     
@@ -197,7 +199,7 @@ window.openTheater = function(videoId, docId, currentViews) {
     db.collection("videos").doc(docId).update({ views: currentViews + 1 });
     document.getElementById("theater-iframe").src = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1`;
     document.getElementById("theater-modal").classList.add('show');
-    // Pause radio if it's playing
+    // Utišaj radio dok se gleda video
     const radio = document.getElementById("station-radio");
     if(radio && !radio.paused) radio.pause();
 };

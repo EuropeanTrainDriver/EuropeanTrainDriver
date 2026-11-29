@@ -25,24 +25,28 @@ body {
 ::-webkit-scrollbar-thumb { background: #1e293b; border-top: 4px solid #020617; border-bottom: 4px solid #020617; border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--signal-cyan); }
 
-/* DYNAMIC STEAM TRAIN BACKGROUND */
+/* DYNAMIC STEAM TRAIN BACKGROUND (Fixed) */
 .dynamic-bg {
-    position: fixed; top: -5%; left: -5%; width: 110%; height: 110%; z-index: -3;
-    /* Fiksni link sa autentičnom parnom lokomotivom u magli/dimu */
-    background-image: linear-gradient(rgba(2, 6, 23, 0.75), rgba(2, 6, 23, 0.95)), url('https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?auto=format&fit=crop&w=2000&q=80');
-    background-size: cover; background-position: center;
-    animation: slowPan 40s linear infinite alternate;
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100vw; 
+    height: 100vh; 
+    z-index: -5; /* Čvrsto drži pozadinu ispod svega */
+    background-color: #020617;
+    background-image: linear-gradient(rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.9)), url('https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=2000&q=80');
+    background-size: cover; 
+    background-position: center;
 }
-@keyframes slowPan { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.05) translate(-1%, -1%); } }
 
 .film-grain {
-    position: fixed; inset: 0; z-index: -2; opacity: 0.05; pointer-events: none;
+    position: fixed; inset: 0; z-index: -4; opacity: 0.05; pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     animation: grainShift 8s steps(10) infinite;
 }
 @keyframes grainShift { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-5px, 5px); } }
 
-.vignette-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 120%); }
+.vignette-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -3; background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 120%); }
 
 /* BOOT SEQUENCE */
 .boot-sequence { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; justify-content: center; align-items: center; text-align: center; font-family: monospace; color: var(--signal-cyan); transition: opacity 1s ease; }
@@ -63,7 +67,7 @@ body {
 .nav-actions { display: flex; gap: 0.8rem; align-items: center; }
 .mobile-menu-btn { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.8rem; cursor: pointer; z-index: 200; position: relative;}
 
-/* GLOBAL RADIO */
+/* GLOBAL RADIO PLAYER STYLING */
 .global-radio-container { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 50px; border: 1px solid var(--glass-border); }
 .radio-icon { font-size: 1.2rem; animation: blink 2s infinite; }
 .custom-audio-player { height: 30px; width: 150px; outline: none; }
@@ -87,9 +91,9 @@ audio::-webkit-media-controls-panel { background-color: rgba(255,255,255,0.1); b
 .hero h1 span { background: linear-gradient(135deg, #e0f2fe, var(--signal-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 10px rgba(56,189,248,0.4));}
 .hero p { max-width: 700px; margin: 0 auto; color: #cbd5e1; font-size: clamp(1rem, 2vw, 1.2rem); text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
 
-/* GLASS PANELS */
+/* LAYOUT & PANELS */
 .glass-panel { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 12px; padding: 2rem; box-shadow: inset 0 0 20px rgba(255,255,255,0.02), 0 20px 40px rgba(0,0,0,0.8); }
-.container { max-width: 1400px; margin: 3rem auto; padding: 0 1rem; display: grid; grid-template-columns: 2.8fr 1fr; gap: 2rem; }
+.container { max-width: 1400px; margin: 3rem auto; padding: 0 1rem; display: grid; grid-template-columns: 2.8fr 1fr; gap: 2rem; position: relative; z-index: 5;}
 .full-width-panel { grid-column: 1 / -1; }
 .section-title { color: var(--signal-cyan); border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; margin-bottom: 2rem; font-size: clamp(1.5rem, 3vw, 2rem); text-transform: uppercase; font-weight: 900; text-shadow: 0 0 15px rgba(56,189,248,0.2);}
 
