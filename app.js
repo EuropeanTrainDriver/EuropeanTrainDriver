@@ -17,7 +17,7 @@ let emergencyActive = false;
 // Generisanje Guest sesije za Live Radar
 const sessionId = "GUEST_" + Math.random().toString(36).substr(2, 9);
 
-// --- SUBSCRIBE SISTEM (PRAVI PRATIOCI U BAZI) ---
+// --- SUBSCRIBE SISTEM ---
 db.collection("subscribers").onSnapshot((snapshot) => {
     const followerEl = document.getElementById('stat-followers');
     if(followerEl) {
@@ -200,15 +200,33 @@ window.addEventListener('load', () => {
     }, 1500);
 });
 
-// --- GLOBAL RADIO LOGIC & VALIDATION ---
+// --- 🌟 GLOBAL RADIO LOGIC & VALIDATION (NAPREDNA POPRAVKA) ---
 db.collection("settings").doc("radio").onSnapshot((doc) => {
     if(doc.exists) {
         const player = document.getElementById("station-radio");
         const newUrl = doc.data().url;
-        if(player.src !== newUrl) {
+        
+        if(player && newUrl && player.src !== newUrl) {
+            // Prvo gasimo trenutni stream potpuno
+            player.pause();
+            player.removeAttribute('src'); 
+            player.load();
+            
+            // Dodeljujemo novi URL
             player.src = newUrl;
-            player.load(); 
-            showToast("Radio Stream Updated.", "success");
+            
+            // Hvatamo grešku ako browser ne može da otvori link (CORS, pogrešan format)
+            player.onerror = function() {
+                showToast("GRESKA: Browser ne može da pusti ovaj radio link (Netačan format ili CORS).", "error");
+            };
+
+            // Pokušavamo da pripremimo plejer
+            try {
+                player.load(); 
+                showToast("Radio Link Primljen. Klikni 'Play' dugme u plejeru.", "success");
+            } catch (err) {
+                console.error("Radio Load Error:", err);
+            }
         }
     }
 });
@@ -216,16 +234,27 @@ db.collection("settings").doc("radio").onSnapshot((doc) => {
 document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
-    if (url.includes("http://")) {
-        showToast("UPOZORENJE: Link mora da bude 'https://' inače ga pretraživač blokira!", "error");
+    
+    if (!url) {
         return;
     }
-    if (url) {
-        db.collection("settings").doc("radio").set({ url: url }).catch((error) => {
-            showToast("Greška pri čuvanju u bazu: " + error.message, "error");
-        });
-        document.getElementById("radio-url-input").value = "";
+    
+    // Obavezna provera HTTPS-a (CORS zaštita)
+    if (url.startsWith("http://")) {
+        showToast("UPOZORENJE: Link MORA početi sa 'https://' inače ga pretraživač blokira!", "error");
+        return;
     }
+    
+    // Provera da li je korisnik greškom ubacio YouTube link
+    if (url.includes("youtube.com") || url.includes("youtu.be")) {
+        showToast("GRESKA: Youtube linkovi ovde NE RADE. Ubaci direktan stream (mp3/aac).", "error");
+        return;
+    }
+    
+    db.collection("settings").doc("radio").set({ url: url }).catch((error) => {
+        showToast("Greška pri čuvanju u bazu: " + error.message, "error");
+    });
+    document.getElementById("radio-url-input").value = "";
 });
 
 // --- SFX AUDIO ENGINES ---
@@ -411,7 +440,6 @@ document.getElementById("add-schedule-btn")?.addEventListener("click", () => {
         document.getElementById("route-name").value = "";
         showToast("Schedule uploaded!");
         
-        // AI Voice Announcer
         if(window.AudioEngine) {
             window.AudioEngine.speak("Attention please. A new route to " + route + " has been officially authorized by dispatch.");
         }
@@ -444,7 +472,7 @@ document.getElementById("add-image-btn")?.addEventListener("click", () => {
     }
 });
 
-// --- PRESENCE SYSTEM (Pravi brojač korisnika) ---
+// --- PRESENCE SYSTEM ---
 function updateGlobalPresence() {
     const id = currentUserNick || sessionId;
     db.collection("presence").doc(id).set({ 
@@ -454,7 +482,6 @@ function updateGlobalPresence() {
     });
 }
 
-// Osvežavamo prisustvo svakih 60 sekundi i na unos nicka
 setInterval(updateGlobalPresence, 60000);
 updateGlobalPresence();
 
@@ -463,7 +490,6 @@ document.getElementById("chat-nickname")?.addEventListener("input", (e) => {
     const chatInput = document.getElementById("chat-input");
     const sendBtn = document.getElementById("send-chat-btn");
     
-    // Virtual Driver License UI logic
     const license = document.getElementById("driver-license");
     const licenseName = document.getElementById("license-name");
     
@@ -480,22 +506,19 @@ document.getElementById("chat-nickname")?.addEventListener("input", (e) => {
     updateGlobalPresence();
 });
 
-// Slušamo sve aktivne korisnike u bazi i razdvajamo Chat od Telemetrije
 setInterval(() => {
     const fiveMinsAgo = Date.now() - 300000;
     db.collection("presence").where("lastActive", ">", fiveMinsAgo).onSnapshot((snapshot) => {
         
-        // 1. Ažuriraj Telemetriju (SVI koji su na sajtu, gosti + registrovani)
         const statOnline = document.getElementById("stat-online");
         if(statOnline) { statOnline.textContent = snapshot.size; }
 
-        // 2. Ažuriraj Chat Sidebar (SAMO ljudi koji su uneli nadimak - tj. nisu gosti)
         const list = document.getElementById("online-users-list");
         if(list) {
             list.innerHTML = "";
             snapshot.forEach(doc => {
                 const data = doc.data();
-                if(!data.isGuest) { // Prikazujemo u chatu samo one sa imenom
+                if(!data.isGuest) { 
                     const modClass = data.isMod ? "mod-online" : "";
                     list.innerHTML += `<li class="online-user ${modClass}" onclick="mentionUser('${doc.id}')">${doc.id}</li>`;
                 }
@@ -520,7 +543,7 @@ db.collection("chat").orderBy("timestamp", "desc").limit(50).onSnapshot((snapsho
     if(!initialLoad && msgs.length > 0) { audioChat.volume = 0.5; audioChat.play().catch(e => {}); }
     initialLoad = false;
 }, (error) => {
-    console.error("Chat greška (proveri Firebase Rules): ", error);
+    console.error("Chat greška: ", error);
 });
 
 document.getElementById("send-chat-btn")?.addEventListener("click", () => {
@@ -532,7 +555,7 @@ document.getElementById("send-chat-btn")?.addEventListener("click", () => {
             updateGlobalPresence();
         })
         .catch((error) => {
-            showToast("Greška pri slanju poruke (Nedozvoljen upis u Firebase bazu).", "error");
+            showToast("Greška pri slanju poruke: Nisu otključana pravila u Firebase bazi!", "error");
         });
     }
 });
@@ -549,7 +572,6 @@ window.mentionUser = function(nick) {
     input.value += `@${nick} `; input.focus();
 };
 
-// --- CMS UTILITIES ---
 window.editPage = function(elementId) {
     if (!isModerator) return;
     const el = document.getElementById(elementId);
