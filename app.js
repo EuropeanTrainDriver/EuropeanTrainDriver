@@ -28,28 +28,37 @@ window.addEventListener('load', () => {
     }, 1500);
 });
 
-// --- AUDIO ENGINES ---
-const audioAmbient = document.getElementById("sound-ambient");
+// --- GLOBAL RADIO LOGIC & VALIDATION ---
+db.collection("settings").doc("radio").onSnapshot((doc) => {
+    if(doc.exists) {
+        const player = document.getElementById("station-radio");
+        if(player.src !== doc.data().url) {
+            player.src = doc.data().url;
+            showToast("Global Radio Station Updated!", "success");
+        }
+    }
+});
+
+document.getElementById("set-radio-btn")?.addEventListener("click", () => {
+    if (!isModerator) return;
+    const url = document.getElementById("radio-url-input").value.trim();
+    
+    // Debugging/Error Handling: Provera da li korisnik ubacuje YT link
+    if (url.includes("youtube.com") || url.includes("youtu.be")) {
+        showToast("ERROR: You cannot use YouTube links for the radio. Must be a direct stream (e.g. .mp3, Icecast).", "error");
+        return;
+    }
+    
+    if (url) {
+        db.collection("settings").doc("radio").set({ url: url });
+        document.getElementById("radio-url-input").value = "";
+    }
+});
+
+// --- SFX AUDIO ENGINES ---
 const audioChat = document.getElementById("sound-chat");
 const audioHorn = document.getElementById("sound-horn");
 const audioAnnounce = document.getElementById("sound-announce");
-
-let ambientOn = false;
-document.getElementById("btn-ambient").addEventListener("click", (e) => {
-    ambientOn = !ambientOn;
-    if(ambientOn) {
-        audioAmbient.volume = 0.3; // Malo pojačana reka/priroda
-        audioAmbient.play();
-        e.target.textContent = "🎧 Ambience: ON";
-        e.target.style.background = "var(--signal-amber)";
-        e.target.style.color = "#000";
-    } else {
-        audioAmbient.pause();
-        e.target.textContent = "🎧 Ambience";
-        e.target.style.background = "rgba(0,0,0,0.6)";
-        e.target.style.color = "var(--text-primary)";
-    }
-});
 
 const pageLoadTime = Date.now();
 db.collection("events").orderBy("timestamp", "desc").limit(1).onSnapshot((snapshot) => {
@@ -188,12 +197,13 @@ window.openTheater = function(videoId, docId, currentViews) {
     db.collection("videos").doc(docId).update({ views: currentViews + 1 });
     document.getElementById("theater-iframe").src = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1`;
     document.getElementById("theater-modal").classList.add('show');
-    if(ambientOn) audioAmbient.pause();
+    // Pause radio if it's playing
+    const radio = document.getElementById("station-radio");
+    if(radio && !radio.paused) radio.pause();
 };
 document.getElementById("btn-close-theater").addEventListener("click", () => {
     document.getElementById("theater-iframe").src = ""; 
     document.getElementById("theater-modal").classList.remove('show');
-    if(ambientOn) audioAmbient.play();
 });
 
 // --- TIMETABLE SYSTEM ---
