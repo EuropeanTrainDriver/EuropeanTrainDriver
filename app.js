@@ -2,9 +2,7 @@ const firebaseConfig = {
     apiKey: "AIzaSyBVfXUExG5FwLQiL1xFmfgQeeDFZKvG-P8", 
     authDomain: "european-train-driver.firebaseapp.com",
     projectId: "european-train-driver",
-    storageBucket: "european-train-driver.firebasestorage.app",
-    messagingSenderId: "404956976500",
-    appId: "1:404956976500:web:df8313ba63284d1cdf4821"
+    storageBucket: "european-train-driver.firebasestorage.app"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -12,247 +10,144 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 
 let isModerator = false;
-let videos = [];
 let activeCategory = "All";
-let searchQuery = "";
-let watchLaterList = JSON.parse(localStorage.getItem('etd_watch_later')) || [];
-let currentCommentDocId = null; 
+let currentUserNick = "";
 
-const videoFeed = document.getElementById("video-feed");
-videoFeed.innerHTML = `<div class="skeleton-card"></div><div class="skeleton-card"></div>`;
-
-// RAILWAY CLOCK
-function updateClock() {
-    const now = new Date();
-    document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-GB');
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-// FIRESTORE LISTENER
-db.collection("videos").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
-    videos = [];
-    snapshot.forEach((doc) => { videos.push({ id: doc.id, ...doc.data() }); });
-    renderVideos();
+// --- MOBILE MENU LOGIC ---
+const mobileBtn = document.getElementById('mobile-menu-toggle');
+const navContent = document.getElementById('nav-content');
+mobileBtn.addEventListener('click', () => {
+    navContent.classList.toggle('show-mobile');
 });
 
-// AUTH STATE
-auth.onAuthStateChanged((user) => {
-    isModerator = !!user;
-    const modBtn = document.getElementById("mod-btn");
-    const modPanel = document.getElementById("mod-panel");
-    
-    modBtn.textContent = isModerator ? "🔓 Logout (Mod)" : "🔒 Moderator";
-    if (isModerator) modPanel.classList.add("show");
-    else modPanel.classList.remove("show");
-    
-    renderVideos();
+// --- BOOT SEQUENCE ---
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('boot-status').textContent = "Connection Established. Welcome.";
+        setTimeout(() => { document.getElementById('boot-sequence').classList.add('hidden'); }, 800);
+    }, 1500);
 });
 
-// LOGIN ACTION
-document.getElementById("submit-login-btn").addEventListener("click", () => {
-    const email = document.getElementById("mod-email").value.trim();
-    const pass = document.getElementById("mod-pass").value.trim();
-    
-    if(!email || !pass) {
-        showToast("Enter email and password!", "warning");
-        return;
+// --- AUDIO ENGINES ---
+const audioAmbient = document.getElementById("sound-ambient");
+const audioChat = document.getElementById("sound-chat");
+const audioHorn = document.getElementById("sound-horn");
+const audioAnnounce = document.getElementById("sound-announce");
+
+let ambientOn = false;
+document.getElementById("btn-ambient").addEventListener("click", (e) => {
+    ambientOn = !ambientOn;
+    if(ambientOn) {
+        audioAmbient.volume = 0.3; // Malo pojačana reka/priroda
+        audioAmbient.play();
+        e.target.textContent = "🎧 Ambience: ON";
+        e.target.style.background = "var(--signal-amber)";
+        e.target.style.color = "#000";
+    } else {
+        audioAmbient.pause();
+        e.target.textContent = "🎧 Ambience";
+        e.target.style.background = "rgba(0,0,0,0.6)";
+        e.target.style.color = "var(--text-primary)";
     }
+});
 
-    auth.signInWithEmailAndPassword(email, pass).then(() => {
-        document.getElementById('login-modal').classList.remove('show');
-        document.getElementById("mod-email").value = "";
-        document.getElementById("mod-pass").value = "";
-        showToast("Welcome back, Dispatcher!", "success");
-    }).catch((error) => {
-        console.error("Firebase Login Error:", error);
-        showToast("Login Error: " + error.message, "error");
+const pageLoadTime = Date.now();
+db.collection("events").orderBy("timestamp", "desc").limit(1).onSnapshot((snapshot) => {
+    snapshot.forEach((doc) => {
+        const data = doc.data();
+        if(data.timestamp && data.timestamp.toMillis() > pageLoadTime) {
+            if(data.sound === "horn") { audioHorn.volume = 0.7; audioHorn.play(); }
+            if(data.sound === "announce") { audioAnnounce.volume = 0.7; audioAnnounce.play(); }
+        }
     });
 });
 
-// MODALS
+document.getElementById("sfx-horn")?.addEventListener("click", () => {
+    if(isModerator) db.collection("events").add({ sound: "horn", timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+});
+document.getElementById("sfx-announce")?.addEventListener("click", () => {
+    if(isModerator) db.collection("events").add({ sound: "announce", timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+});
+
+// --- NAVIGATION ---
+document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active-section'));
+        document.getElementById(e.target.getAttribute('data-target')).classList.add('active-section');
+        navContent.classList.remove('show-mobile');
+    });
+});
+
+// --- AUTHENTICATION ---
+auth.onAuthStateChanged((user) => {
+    isModerator = !!user;
+    document.getElementById("mod-btn").textContent = isModerator ? "🔓 Logout" : "🔒 Login";
+    
+    const modElements = ["mod-panel", "mod-gallery-panel", "mod-timetable-panel", "mod-soundboard"];
+    modElements.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) {
+            if (isModerator) el.classList.remove("hidden-for-users");
+            else el.classList.add("hidden-for-users");
+        }
+    });
+    if (isModerator) document.getElementById("mod-panel")?.classList.add("show");
+
+    document.querySelectorAll('.mod-only-btn').forEach(btn => {
+        if(isModerator) btn.classList.remove('hidden-for-users');
+        else btn.classList.add('hidden-for-users');
+    });
+});
+
+document.getElementById("submit-login-btn").addEventListener("click", () => {
+    auth.signInWithEmailAndPassword(document.getElementById("mod-email").value, document.getElementById("mod-pass").value)
+    .then(() => {
+        document.getElementById('login-modal').classList.remove('show');
+        showToast("Access Granted.");
+    }).catch(err => showToast("Access Denied: " + err.message, "error"));
+});
 document.getElementById("mod-btn").addEventListener("click", () => {
-    if (isModerator) {
-        auth.signOut().then(() => showToast("Logged out of the system."));
-    } else {
-        document.getElementById('login-modal').classList.add('show');
-    }
+    if (isModerator) { auth.signOut(); showToast("Disconnected."); }
+    else document.getElementById('login-modal').classList.add('show');
+});
+document.getElementById("btn-close-login").addEventListener("click", () => document.getElementById('login-modal').classList.remove('show'));
+
+// --- VIDEOS SYSTEM ---
+let videos = [];
+db.collection("videos").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+    videos = [];
+    let totalViews = 0;
+    snapshot.forEach((doc) => { 
+        videos.push({ id: doc.id, ...doc.data() }); 
+        totalViews += (doc.data().views || 0);
+    });
+    document.getElementById("stat-videos").textContent = videos.length;
+    document.getElementById("stat-views").textContent = totalViews;
+    renderVideos();
 });
 
-document.getElementById("btn-close-login").addEventListener("click", () => {
-    document.getElementById('login-modal').classList.remove('show');
-});
-
-document.getElementById("btn-close-theater").addEventListener("click", () => {
-    document.getElementById("theater-iframe").src = ""; 
-    document.getElementById("theater-modal").classList.remove('show');
-});
-
-document.getElementById("btn-close-comments").addEventListener("click", () => {
-    document.getElementById('comments-modal').classList.remove('show'); 
-    document.getElementById('comment-name').value = "";
-    document.getElementById('comment-text').value = "";
-});
-
-// ADD NEW ROUTE
-document.getElementById("publish-btn").addEventListener("click", async () => {
+document.getElementById("publish-btn")?.addEventListener("click", async () => {
     if (!isModerator) return;
-    const urlVal = document.getElementById("video-url").value.trim();
+    const urlVal = document.getElementById("video-url").value;
     const catVal = document.getElementById("video-category").value;
     const ytId = urlVal.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|v=)([^#&?]*).*/)?.[2];
     
-    if (!ytId) {
-        showToast("❌ Invalid YouTube link!", "error");
-        return;
-    }
-
+    if (!ytId) return showToast("Invalid YouTube link!", "error");
     try {
         const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(urlVal)}`);
         const data = await res.json();
         db.collection("videos").add({
-            title: data.title || "ETD Cab Ride", videoId: ytId, category: catVal,
-            likes: 0, views: 0, comments: [], featured: false,
+            title: data.title || "ETD Video", videoId: ytId, category: catVal, views: 0,
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
         document.getElementById("video-url").value = "";
-        showToast("Route successfully added to the network!", "success");
-    } catch (err) { 
-        showToast("Error adding route.", "error"); 
-    }
+        showToast("Video published!");
+    } catch (err) { showToast("Error publishing video.", "error"); }
 });
 
-// VIDEO CONTROLS
-document.getElementById("video-feed").addEventListener("click", (e) => {
-    const target = e.target;
-    const thumb = target.closest(".preview-thumb");
-    
-    if (thumb) {
-        const videoId = thumb.getAttribute("data-videoid");
-        const docId = thumb.getAttribute("data-docid");
-        const views = parseInt(thumb.getAttribute("data-views")) || 0;
-        
-        db.collection("videos").doc(docId).update({ views: views + 1 });
-        document.getElementById("theater-iframe").src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-        document.getElementById("theater-modal").classList.add('show');
-        return;
-    }
-
-    if (target.classList.contains("btn-like")) {
-        db.collection("videos").doc(target.dataset.docid).update({ likes: parseInt(target.dataset.likes) + 1 });
-    } else if (target.classList.contains("btn-comment")) {
-        currentCommentDocId = target.dataset.docid;
-        const video = videos.find(v => v.id === currentCommentDocId);
-        renderCommentsList(video.comments || []);
-        document.getElementById('comments-modal').classList.add('show');
-    } else if (target.classList.contains("btn-watch-later")) {
-        const docId = target.dataset.docid;
-        if(watchLaterList.includes(docId)) { 
-            watchLaterList = watchLaterList.filter(id => id !== docId); 
-            showToast("Removed from list", "warning"); 
-        } else { 
-            watchLaterList.push(docId); 
-            showToast("Added to Watch Later", "success"); 
-        }
-        localStorage.setItem('etd_watch_later', JSON.stringify(watchLaterList)); 
-        renderVideos();
-    } else if (target.classList.contains("btn-delete") && confirm("Delete route? Are you sure?")) {
-        db.collection("videos").doc(target.dataset.docid).delete();
-    } else if (target.classList.contains("btn-feature")) {
-        db.collection("videos").doc(target.dataset.docid).update({ featured: target.dataset.featured === "false" });
-    }
-});
-
-// RENDER CARDS
-function renderVideos() {
-    videoFeed.innerHTML = "";
-    document.getElementById("stat-videos").textContent = videos.length;
-    document.getElementById("stat-views").textContent = videos.reduce((acc, item) => acc + (item.views || 0), 0);
-    if (videos.length > 0) document.getElementById("ticker-latest").textContent = `LATEST: ${videos[0].title.toUpperCase()}`;
-
-    let filtered = videos.filter(v => {
-        const searchMatch = v.title.toLowerCase().includes(searchQuery.toLowerCase());
-        if (activeCategory === "Watch Later") return watchLaterList.includes(v.id) && searchMatch;
-        return (activeCategory === "All" || v.category === activeCategory) && searchMatch;
-    });
-    filtered.sort((a, b) => (b.featured === true) - (a.featured === true));
-
-    if (filtered.length === 0) {
-        videoFeed.innerHTML = `<div class="glass-panel empty-msg"><p>No available routes.</p></div>`;
-        return;
-    }
-
-    filtered.forEach((item) => {
-        const card = document.createElement("article");
-        card.className = `video-card glass-panel ${item.featured ? "featured" : ""}`;
-
-        const ribbon = item.featured ? `<div class="featured-ribbon"><span>⭐ Featured Route</span></div>` : "";
-        const isWatchLater = watchLaterList.includes(item.id);
-        const commentsCount = item.comments ? item.comments.length : 0;
-        const modControls = isModerator ? `<button class="btn-icon btn-feature" data-docid="${item.id}" data-featured="${item.featured}">${item.featured ? "⭐ Unfeature" : "☆ Feature"}</button><button class="btn-icon btn-danger btn-delete" data-docid="${item.id}">Delete</button>` : "";
-
-        card.innerHTML = `
-            ${ribbon}
-            <div class="preview-thumb" data-videoid="${item.videoId}" data-docid="${item.id}" data-views="${item.views || 0}">
-                <img src="https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg" alt="${item.title}">
-                <div class="play-overlay-btn">▶</div>
-            </div>
-            <div class="card-body">
-                <div class="card-meta"><span>📂 ${item.category} &nbsp;|&nbsp; 👁️ ${item.views || 0} Views</span></div>
-                <h3>${item.title}</h3>
-                <div class="card-footer">
-                    <div class="btn-group">
-                        <button class="btn-icon btn-like" data-docid="${item.id}" data-likes="${item.likes || 0}">👍 (${item.likes || 0})</button>
-                        <button class="btn-icon btn-comment" data-docid="${item.id}">💬 (${commentsCount})</button>
-                        <button class="btn-icon btn-watch-later" data-docid="${item.id}">${isWatchLater ? '➖' : '🕒'}</button>
-                    </div>
-                    <div class="btn-group">${modControls}</div>
-                </div>
-            </div>
-        `;
-        videoFeed.appendChild(card);
-    });
-}
-
-// SUBMIT COMMENT
-document.getElementById('submit-comment-btn').addEventListener('click', () => {
-    if(!currentCommentDocId) return;
-    const name = document.getElementById('comment-name').value.trim();
-    const text = document.getElementById('comment-text').value.trim();
-    
-    if(!name || !text) {
-        showToast("Enter name and report.", "warning");
-        return;
-    }
-
-    db.collection('videos').doc(currentCommentDocId).update({ 
-        comments: firebase.firestore.FieldValue.arrayUnion({ name, text }) 
-    }).then(() => {
-        document.getElementById('comment-name').value = "";
-        document.getElementById('comment-text').value = "";
-        showToast("Report successfully sent!", "success");
-        const video = videos.find(v => v.id === currentCommentDocId);
-        const updatedComments = [...(video.comments || []), { name, text }];
-        renderCommentsList(updatedComments);
-    });
-});
-
-function renderCommentsList(commentsArray) {
-    const list = document.getElementById('comments-list');
-    if(commentsArray.length === 0) { 
-        list.innerHTML = '<p class="empty-msg">Channel is empty. Send the first report.</p>'; 
-        return; 
-    }
-    list.innerHTML = commentsArray.map(c => `<div class="comment-item"><strong class="comment-author">${c.name}</strong><p class="comment-text">${c.text}</p></div>`).join('');
-}
-
-// UI TOAST
-function showToast(msg, type='success') {
-    const t = document.createElement('div'); t.className = `toast ${type}`; t.textContent = msg;
-    document.getElementById("toast-container").appendChild(t);
-    setTimeout(() => { t.style.animation = 'slideOutToast 0.4s forwards'; setTimeout(() => t.remove(), 400); }, 3000);
-}
-
-document.getElementById("category-tabs").addEventListener("click", (e) => {
+document.getElementById("category-tabs")?.addEventListener("click", (e) => {
     if (e.target.classList.contains("tab-btn")) {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         e.target.classList.add("active"); 
@@ -260,4 +155,189 @@ document.getElementById("category-tabs").addEventListener("click", (e) => {
         renderVideos();
     }
 });
-document.getElementById("search-box").addEventListener("input", (e) => { searchQuery = e.target.value; renderVideos(); });
+
+function renderVideos() {
+    const feed = document.getElementById("video-feed");
+    if(!feed) return;
+    feed.innerHTML = "";
+    
+    const filteredVideos = videos.filter(v => activeCategory === "All" || v.category === activeCategory);
+    
+    filteredVideos.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = `video-card`;
+        card.style.animationDelay = `${index * 0.08}s`; 
+
+        card.innerHTML = `
+            <div class="preview-thumb" onclick="openTheater('${item.videoId}', '${item.id}', ${item.views})">
+                <img src="https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg" alt="thumbnail">
+                <div class="play-overlay-btn">▶</div>
+            </div>
+            <div class="card-body">
+                <div class="card-meta">${item.category} • 👁️ ${item.views || 0}</div>
+                <h3>${item.title}</h3>
+                ${isModerator ? `<div class="card-footer"><button class="btn-icon btn-danger" onclick="deleteDoc('videos', '${item.id}')">Delete</button></div>` : ""}
+            </div>
+        `;
+        feed.appendChild(card);
+    });
+}
+
+// CINEMATIC THEATER LOGIC
+window.openTheater = function(videoId, docId, currentViews) {
+    db.collection("videos").doc(docId).update({ views: currentViews + 1 });
+    document.getElementById("theater-iframe").src = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1`;
+    document.getElementById("theater-modal").classList.add('show');
+    if(ambientOn) audioAmbient.pause();
+};
+document.getElementById("btn-close-theater").addEventListener("click", () => {
+    document.getElementById("theater-iframe").src = ""; 
+    document.getElementById("theater-modal").classList.remove('show');
+    if(ambientOn) audioAmbient.play();
+});
+
+// --- TIMETABLE SYSTEM ---
+db.collection("timetable").orderBy("time", "asc").onSnapshot((snapshot) => {
+    const list = document.getElementById("schedule-list");
+    if(!list) return;
+    list.innerHTML = "";
+    snapshot.forEach((doc) => {
+        const item = doc.data();
+        const d = new Date(item.time);
+        const timeStr = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const dateStr = d.toLocaleDateString();
+        const now = new Date();
+        let status = "SCHEDULED";
+        let statusClass = "";
+        if(d < now) { status = "DEPARTED"; statusClass = "status-on-time"; }
+        const modDel = isModerator ? `<button onclick="deleteDoc('timetable', '${doc.id}')" style="background:none; border:none; color:var(--signal-red); font-size:1.2rem; cursor:pointer; margin-left:15px;">✖</button>` : "";
+        list.innerHTML += `<div class="schedule-row"><span>${dateStr} ${timeStr}</span><span>${item.route}</span><span class="${statusClass} hide-mobile">${status} ${modDel}</span></div>`;
+    });
+});
+
+document.getElementById("add-schedule-btn")?.addEventListener("click", () => {
+    if (!isModerator) return;
+    const route = document.getElementById("route-name").value;
+    const time = document.getElementById("route-time").value;
+    if(route && time) {
+        db.collection("timetable").add({ route, time });
+        document.getElementById("route-name").value = "";
+        showToast("Schedule uploaded!");
+    }
+});
+
+// --- GALLERY ---
+db.collection("gallery").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+    const grid = document.getElementById("image-gallery-grid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    snapshot.forEach((doc) => { 
+        const item = doc.data();
+        grid.innerHTML += `
+            <div class="gallery-item" style="padding: 1rem;">
+                <img src="${item.url}" alt="Gallery" style="border-radius: 6px; width: 100%; aspect-ratio: 16/9; object-fit: cover;">
+                ${isModerator ? `<button class="btn-icon btn-danger" style="margin-top:10px; width:100%;" onclick="deleteDoc('gallery', '${doc.id}')">Delete</button>` : ""}
+            </div>
+        `;
+    });
+});
+
+document.getElementById("add-image-btn")?.addEventListener("click", () => {
+    const url = document.getElementById("image-url").value.trim();
+    if(url && isModerator) {
+        db.collection("gallery").add({ url: url, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+        document.getElementById("image-url").value = "";
+        showToast("Image added!");
+    }
+});
+
+// --- CHAT SYSTEM ---
+document.getElementById("chat-nickname")?.addEventListener("input", (e) => {
+    currentUserNick = e.target.value.trim();
+    const chatInput = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-chat-btn");
+    if(currentUserNick.length > 0) {
+        chatInput.disabled = false; sendBtn.disabled = false; updatePresence();
+    } else {
+        chatInput.disabled = true; sendBtn.disabled = true;
+    }
+});
+
+let initialLoad = true;
+db.collection("chat").orderBy("timestamp", "desc").limit(50).onSnapshot((snapshot) => {
+    const chatBox = document.getElementById("chat-messages");
+    if(!chatBox) return;
+    chatBox.innerHTML = "";
+    const msgs = [];
+    snapshot.forEach(doc => msgs.unshift(doc.data())); 
+    msgs.forEach(msg => {
+        const isModMsg = msg.isMod ? "mod-msg" : "";
+        chatBox.innerHTML += `<div class="chat-msg ${isModMsg}"><span class="nick">${msg.nick}:</span><span class="text">${msg.text}</span></div>`;
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+    if(!initialLoad && msgs.length > 0) { audioChat.volume = 0.5; audioChat.play().catch(e => {}); }
+    initialLoad = false;
+});
+
+document.getElementById("send-chat-btn")?.addEventListener("click", () => {
+    const text = document.getElementById("chat-input").value.trim();
+    if(text && currentUserNick) {
+        db.collection("chat").add({ nick: currentUserNick, text, isMod: isModerator, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+        document.getElementById("chat-input").value = "";
+        updatePresence();
+    }
+});
+
+document.querySelectorAll(".emoji").forEach(emoji => {
+    emoji.addEventListener("click", (e) => {
+        if(currentUserNick) document.getElementById("chat-input").value += e.target.textContent;
+    });
+});
+
+function updatePresence() {
+    if(currentUserNick) db.collection("presence").doc(currentUserNick).set({ lastActive: Date.now(), isMod: isModerator });
+}
+
+setInterval(() => {
+    const fiveMinsAgo = Date.now() - 300000;
+    db.collection("presence").where("lastActive", ">", fiveMinsAgo).onSnapshot((snapshot) => {
+        const list = document.getElementById("online-users-list");
+        if(!list) return;
+        list.innerHTML = "";
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            const modClass = data.isMod ? "mod-online" : "";
+            list.innerHTML += `<li class="online-user ${modClass}">${doc.id}</li>`;
+        });
+    });
+}, 5000);
+
+// --- FOLLOWERS & CMS ---
+let followersCount = parseInt(localStorage.getItem('etd_followers_mock')) || 142;
+if(document.getElementById('stat-followers')) document.getElementById('stat-followers').textContent = followersCount;
+document.getElementById("btn-follow-site")?.addEventListener("click", () => {
+    followersCount++;
+    localStorage.setItem('etd_followers_mock', followersCount);
+    document.getElementById('stat-followers').textContent = followersCount;
+    showToast("Follower Registered! 🎉");
+});
+
+window.editPage = function(elementId) {
+    const el = document.getElementById(elementId);
+    el.contentEditable = "true"; el.focus();
+    el.style.border = "2px dashed var(--signal-cyan)";
+    showToast("Edit active. Click outside to save.", "warning");
+    el.onblur = function() { el.contentEditable = "false"; el.style.border = "none"; showToast("Saved!"); };
+};
+
+window.deleteDoc = function(collection, docId) {
+    if(confirm("Confirm deletion?")) db.collection(collection).doc(docId).delete();
+}
+
+function showToast(msg, type='success') {
+    const t = document.createElement('div'); t.className = `toast`; 
+    if(type === 'error') t.style.background = 'var(--signal-red)';
+    t.textContent = msg;
+    document.getElementById("toast-container").appendChild(t);
+    setTimeout(() => { t.remove(); }, 3500);
+}
