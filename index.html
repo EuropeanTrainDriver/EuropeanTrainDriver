@@ -13,19 +13,47 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
-    <!-- ATMOSPHERIC LAYERS -->
+    <!-- ATMOSPHERIC LAYERS & TUNNEL -->
     <div class="dynamic-bg"></div>
     <div class="steam-layer"></div>
+    <div class="weather-overlay" id="weather-overlay"></div>
+    <div class="tunnel-overlay" id="tunnel-overlay"></div> <!-- NOVO: Zatamnjenje tunela -->
+    
+    <div class="wiper-container" id="wiper-container">
+        <div class="wiper-blade"></div>
+    </div>
     <div class="film-grain"></div>
     <div class="vignette-overlay"></div>
     <div class="embers-overlay"></div> 
 
-    <!-- LOCOMOTIVE THROTTLE SCROLL INDICATOR -->
-    <div class="throttle-ui hide-mobile">
-        <div class="throttle-track">
-            <div class="throttle-handle" id="throttle-handle">≡</div>
+    <!-- SIFA EMERGENCY ALARM OVERLAY -->
+    <div class="emergency-alarm-overlay" id="emergency-alarm">
+        <div class="alarm-text">EMERGENCY STOP<br>SIFA ACTIVATED</div>
+    </div>
+
+    <!-- 🌟 ADVANCED CAB CONTROLS: HUD, GAUGES, THROTTLE & BRAKE -->
+    <div class="hud-container hide-mobile">
+        <div class="hud-gauges-wrapper">
+            <div class="hud-gauge">
+                <div class="speed-value" id="traction-val">000</div>
+                <div class="speed-unit">kN TRACT</div>
+            </div>
+            <div class="hud-speedometer">
+                <div class="speed-value" id="speed-val">000</div>
+                <div class="speed-unit">KM/H</div>
+            </div>
+            <div class="hud-gauge">
+                <div class="speed-value" id="brake-val" style="color: var(--terminal-green);">5.0</div>
+                <div class="speed-unit">BAR BRAKE</div>
+            </div>
         </div>
-        <div class="throttle-label">POWER</div>
+        <div class="throttle-ui">
+            <div class="throttle-track">
+                <div class="throttle-handle" id="throttle-handle">≡</div>
+            </div>
+            <div class="throttle-label">POWER</div>
+        </div>
+        <button class="emergency-brake-btn" id="btn-emergency-brake">STOP</button>
     </div>
 
     <!-- BOOT SEQUENCE -->
@@ -41,22 +69,25 @@
     <audio id="sound-chat" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
     <audio id="sound-horn" src="https://assets.mixkit.co/active_storage/sfx/1077/1077-preview.mp3" preload="auto"></audio>
     <audio id="sound-announce" src="https://assets.mixkit.co/active_storage/sfx/2481/2481-preview.mp3" preload="auto"></audio>
+    <audio id="sound-alarm" src="https://assets.mixkit.co/active_storage/sfx/992/992-preview.mp3" preload="auto"></audio>
+    <!-- NOVO: Zvuk šina (Train Tracks) -->
+    <audio id="sound-tracks" src="https://assets.mixkit.co/active_storage/sfx/2873/2873-preview.mp3" loop preload="auto"></audio>
 
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- TOP DISPATCH TICKER -->
+    <!-- TOP DISPATCH TICKER (LED MATRIX) -->
     <div class="dispatch-ticker">
         <span class="signal-indicator"><span class="signal-dot"></span> SECURE UPLINK</span>
         <span>•</span>
         <span>EUROPEAN TRAIN DRIVER CENTRAL DISPATCH</span>
         <span>•</span>
-        <span id="ticker-latest">WAITING FOR NETWORK DATA...</span>
+        <span style="color: #fff;">SYNC TIME: <span id="dispatch-clock">00:00:00</span></span>
     </div>
 
     <!-- INDUSTRIAL NAVIGATION -->
-    <nav class="top-nav glass-panel-nav">
+    <nav class="top-nav glass-panel-nav" id="main-nav">
         <div class="brand">
-            <!-- YOUTUBE PROFILE PICTURE -->
+            <!-- TVOJA YOUTUBE SLIKA -->
             <img id="yt-profile-pic" src="image_a12c93.jpg" alt="ETD Logo" class="brand-logo">
             🚆 ETD <span>Network</span>
         </div>
@@ -72,7 +103,12 @@
                 <li><button class="nav-item" data-target="section-about">Data</button></li>
             </ul>
             <div class="nav-actions">
-                <!-- GLOBAL RADIO PLAYER -->
+                <!-- CAB SWITCHES -->
+                <button id="btn-cab-light" class="btn-secondary nav-btn-small" style="font-weight:900;">💡 Light</button>
+                <button id="btn-tunnel" class="btn-secondary nav-btn-small" style="font-weight:900;">🚇 Tunnel</button>
+                <button id="btn-wipers" class="btn-secondary nav-btn-small" style="font-weight:900;">🧽 Wipers</button>
+                <button id="btn-weather" class="btn-secondary nav-btn-small" style="font-weight:900;">🌧️ Weather</button>
+                
                 <div class="global-radio-container">
                     <span class="radio-icon">📻</span>
                     <audio id="station-radio" controls volume="0.5" class="custom-audio-player"></audio>
@@ -100,7 +136,6 @@
                 <!-- MODERATOR PANELS -->
                 <div id="mod-panel" class="mod-panel glass-panel mod-only-element">
                     <h2>⚙️ Dispatcher Control Hub</h2>
-                    
                     <h3 class="mod-subtitle">1. Authorize New Route (Video)</h3>
                     <div class="mod-form-wrapper" style="margin-bottom: 2rem;">
                         <div class="mod-grid">
@@ -155,6 +190,20 @@
                     <div class="telemetry-box">
                         <div class="telemetry-val" id="stat-followers">0</div>
                         <div class="telemetry-lbl">Verified Drivers</div>
+                    </div>
+                </div>
+
+                <div class="widget glass-panel">
+                    <h3>🛰️ Live GPS Tracker</h3>
+                    <div class="route-tracker">
+                        <div class="route-stations">
+                            <span>MÜNCHEN</span>
+                            <span>WIEN</span>
+                        </div>
+                        <div class="route-line">
+                            <div class="train-dot"></div>
+                        </div>
+                        <p class="route-status">ICE 114 - IN TRANSIT</p>
                     </div>
                 </div>
                 
@@ -266,6 +315,7 @@
 
     <!-- THEATER MODAL -->
     <div id="theater-modal" class="modal-backdrop cinema-mode">
+        <div class="glitch-overlay"></div> 
         <div class="theater-wrapper">
             <button class="btn-close-theater" id="btn-close-theater">✕</button>
             <div class="theater-container ambilight-glow">

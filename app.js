@@ -12,9 +12,93 @@ const auth = firebase.auth();
 let isModerator = false;
 let activeCategory = "All";
 let currentUserNick = "";
+let emergencyActive = false;
 
-// --- LOCOMOTIVE THROTTLE SCROLL LOGIC ---
+// --- 🌟 NOVO: TUNNEL MODE ---
+let tunnelOn = false;
+document.getElementById("btn-tunnel")?.addEventListener("click", (e) => {
+    tunnelOn = !tunnelOn;
+    if(tunnelOn) {
+        document.body.classList.add("tunnel-mode");
+        e.target.style.background = "var(--signal-cyan)";
+        e.target.style.color = "#000";
+        e.target.style.borderColor = "var(--signal-cyan)";
+    } else {
+        document.body.classList.remove("tunnel-mode");
+        e.target.style.background = "#171717";
+        e.target.style.color = "var(--text-primary)";
+        e.target.style.borderColor = "#404040";
+    }
+});
+
+// --- CAB LIGHT LOGIC ---
+let cabLightOn = false;
+document.getElementById("btn-cab-light")?.addEventListener("click", (e) => {
+    cabLightOn = !cabLightOn;
+    if(cabLightOn) {
+        document.body.classList.add("cab-light-active");
+        e.target.style.background = "var(--signal-yellow)";
+        e.target.style.color = "#000";
+        e.target.style.borderColor = "var(--signal-yellow)";
+    } else {
+        document.body.classList.remove("cab-light-active");
+        e.target.style.background = "#171717";
+        e.target.style.color = "var(--text-primary)";
+        e.target.style.borderColor = "#404040";
+    }
+});
+
+// --- WIPER SYSTEM LOGIC ---
+let wipersOn = false;
+document.getElementById("btn-wipers")?.addEventListener("click", (e) => {
+    wipersOn = !wipersOn;
+    const wiperContainer = document.getElementById("wiper-container");
+    if(wipersOn) {
+        wiperContainer.classList.add("wiping");
+        e.target.style.background = "var(--terminal-green)";
+        e.target.style.color = "#000";
+        e.target.style.borderColor = "var(--terminal-green)";
+    } else {
+        wiperContainer.classList.remove("wiping");
+        e.target.style.background = "#171717";
+        e.target.style.color = "var(--text-primary)";
+        e.target.style.borderColor = "#404040";
+    }
+});
+
+// --- WEATHER SYSTEM LOGIC ---
+let weatherOn = false;
+document.getElementById("btn-weather")?.addEventListener("click", (e) => {
+    weatherOn = !weatherOn;
+    const overlay = document.getElementById("weather-overlay");
+    if(weatherOn) {
+        overlay.classList.add("raining");
+        e.target.style.background = "var(--terminal-green)";
+        e.target.style.color = "#000";
+        e.target.style.borderColor = "var(--terminal-green)";
+        e.target.textContent = "🌧️ Heavy Rain";
+    } else {
+        overlay.classList.remove("raining");
+        e.target.style.background = "#171717";
+        e.target.style.color = "var(--text-primary)";
+        e.target.style.borderColor = "#404040";
+        e.target.textContent = "🌧️ Weather";
+    }
+});
+
+// --- LIVE CLOCK LOGIC ---
+setInterval(() => {
+    const clockEl = document.getElementById('dispatch-clock');
+    if(clockEl) {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('en-GB', { hour12: false });
+    }
+}, 1000);
+
+// --- 🌟 NOVO: DYNAMIC TRACK AUDIO & ADVANCED TELEMETRY ---
 window.addEventListener('scroll', () => {
+    if (emergencyActive) return; 
+
     const scrollTotal = document.documentElement.scrollHeight - window.innerHeight;
     const scrollPos = window.scrollY;
     
@@ -22,7 +106,96 @@ window.addEventListener('scroll', () => {
         const scrollPercent = scrollPos / scrollTotal;
         const handle = document.getElementById('throttle-handle');
         if(handle) handle.style.top = `${scrollPercent * 90}%`; 
+        
+        let speed = Math.floor(scrollPercent * 330); 
+        let traction = Math.floor(scrollPercent * 300); // Max 300 kN vučne sile
+        
+        const speedVal = document.getElementById('speed-val');
+        const tractionVal = document.getElementById('traction-val');
+        const trackAudio = document.getElementById('sound-tracks');
+        
+        // --- Vizuelizacija Brzinomera ---
+        if(speedVal) {
+            speedVal.textContent = speed.toString().padStart(3, '0');
+            if (speed > 250) {
+                speedVal.style.color = 'var(--station-red)';
+                speedVal.style.textShadow = '0 0 10px var(--station-red)';
+            } else if (speed > 160) {
+                speedVal.style.color = 'var(--signal-yellow)';
+                speedVal.style.textShadow = '0 0 10px var(--signal-yellow)';
+            } else {
+                speedVal.style.color = 'var(--terminal-green)';
+                speedVal.style.textShadow = '0 0 10px var(--terminal-green)';
+            }
+        }
+        
+        // --- Vizuelizacija Vučne sile (Traction) ---
+        if(tractionVal) {
+            tractionVal.textContent = traction.toString().padStart(3, '0');
+        }
+
+        // --- Zvučni Motor (Track Audio Dynamics) ---
+        if(trackAudio) {
+            if(speed > 0) {
+                // Ubrzavamo tempo zvuka kako voz ide brže (od 0.5x do 2.0x normalne brzine)
+                trackAudio.playbackRate = 0.5 + (scrollPercent * 1.5);
+                trackAudio.volume = 0.3; // Suptilno u pozadini
+                // Browsers mogu blokirati play() pre prve interakcije, pa hvatamo grešku
+                let playPromise = trackAudio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => { /* Auto-play sprečen, čeka klik */ });
+                }
+            } else {
+                trackAudio.pause();
+            }
+        }
     }
+});
+
+// SIFA Emergency Brake Activation
+document.getElementById("btn-emergency-brake")?.addEventListener("click", () => {
+    if(emergencyActive) return;
+    emergencyActive = true;
+    
+    // Play Alarm & Stop Track Sound
+    const alarmAudio = document.getElementById("sound-alarm");
+    const trackAudio = document.getElementById("sound-tracks");
+    if(alarmAudio) { alarmAudio.volume = 0.6; alarmAudio.play(); }
+    if(trackAudio) { trackAudio.pause(); }
+
+    // Flash Red Overlay
+    document.getElementById("emergency-alarm").classList.add("active");
+    
+    // Force Gauges to Zero
+    const speedVal = document.getElementById("speed-val");
+    const tractionVal = document.getElementById("traction-val");
+    const brakeVal = document.getElementById("brake-val");
+    
+    if(speedVal) {
+        speedVal.textContent = "000";
+        speedVal.style.color = 'var(--station-red)';
+        speedVal.style.textShadow = '0 0 15px var(--station-red)';
+    }
+    if(tractionVal) tractionVal.textContent = "000";
+    
+    // Pritisak u kocnicama pada na 0.0 pri hitnom kocenju
+    if(brakeVal) {
+        brakeVal.textContent = "0.0";
+        brakeVal.style.color = 'var(--station-red)';
+        brakeVal.style.textShadow = '0 0 10px var(--station-red)';
+    }
+
+    // Auto-Reset Alarm after 5 seconds
+    setTimeout(() => {
+        emergencyActive = false;
+        document.getElementById("emergency-alarm").classList.remove("active");
+        if(brakeVal) {
+            brakeVal.textContent = "5.0";
+            brakeVal.style.color = 'var(--terminal-green)';
+            brakeVal.style.textShadow = 'none';
+        }
+        window.dispatchEvent(new Event('scroll')); 
+    }, 5000);
 });
 
 // --- MOBILE MENU LOGIC ---
@@ -202,12 +375,19 @@ function renderVideos() {
     });
 }
 
-// CINEMATIC THEATER LOGIC
+// CINEMATIC THEATER LOGIC WITH GLITCH
 window.openTheater = function(videoId, docId, currentViews) {
     db.collection("videos").doc(docId).update({ views: currentViews + 1 });
+    
+    const modal = document.getElementById("theater-modal");
     document.getElementById("theater-iframe").src = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1`;
-    document.getElementById("theater-modal").classList.add('show');
+    
+    modal.classList.add('show', 'connecting');
+    setTimeout(() => {
+        modal.classList.remove('connecting');
+    }, 1200);
 };
+
 document.getElementById("btn-close-theater").addEventListener("click", () => {
     document.getElementById("theater-iframe").src = ""; 
     document.getElementById("theater-modal").classList.remove('show');
