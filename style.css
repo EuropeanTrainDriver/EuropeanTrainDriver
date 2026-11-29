@@ -48,11 +48,11 @@ body.tunnel-mode .glass-panel {
 ::-webkit-scrollbar-thumb { background: #262626; border-top: 3px solid #0a0a0a; border-bottom: 3px solid #0a0a0a; border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--station-red); }
 
-/* 🌟 DYNAMIC RAILWAY BACKGROUND (Nova prelepa slika pruge) */
+/* 🌟 DYNAMIC STEAM TRAIN BACKGROUND (Stabilni Wikimedia Link) */
 .dynamic-bg {
     position: fixed; top: -5%; left: -5%; width: 110%; height: 110%; z-index: -7; 
     background-color: #0a0a0a;
-    background-image: linear-gradient(rgba(10, 10, 10, 0.7), rgba(10, 10, 10, 0.95)), url('https://images.unsplash.com/photo-1496228253681-332e92c2b3d1?auto=format&fit=crop&w=2000&q=80');
+    background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.98)), url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Dampflok_BR_01_1066_-_Flickr_-_Ralf_Lampe.jpg/2560px-Dampflok_BR_01_1066_-_Flickr_-_Ralf_Lampe.jpg');
     background-size: cover; background-position: center;
     animation: slowPan 40s linear infinite alternate;
 }
@@ -365,11 +365,8 @@ aside { display: flex; flex-direction: column; gap: 2rem; }
 .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px;}
 .toast { background: var(--signal-yellow); color: #000; font-weight: bold; padding: 1rem 1.5rem; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); text-transform: uppercase;}
 
-/* ========================================= */
-/* 📱 1. RESPONSIVE FIX (Laptop & Mobilni)   */
-/* ========================================= */
+/* MOBILE RESPONSIVE MEDIA QUERIES */
 @media (max-width: 1150px) {
-    /* Povećan breakpoint da dugmići nikad ne beže sa manjih laptopova */
     .mobile-menu-btn { display: block; }
     .nav-content { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: #0a0a0a; padding: 1rem; border-bottom: 2px solid #262626; margin: 0;}
     .nav-content.show-mobile { display: flex; }
@@ -379,15 +376,13 @@ aside { display: flex; flex-direction: column; gap: 2rem; }
     .nav-btn-small { width: 100%; text-align: center; }
     .global-radio-container { display: flex; justify-content: center; width: 100%; margin-bottom: 1rem; }
 }
-
 @media (max-width: 992px) {
     .container { grid-template-columns: 1fr; gap: 2rem; margin: 2rem auto;}
     aside { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .chat-layout { grid-template-columns: 1fr; }
     .chat-sidebar { display: none; }
-    .hud-container { transform: scale(0.8) translateY(-50%); right: 5px; } /* Manji HUD na tabletima */
+    .hud-container { transform: scale(0.8) translateY(-50%); right: 5px; } 
 }
-
 @media (max-width: 768px) {
     .hero { padding: 4rem 1rem; }
     .hero h1 { font-size: 2.2rem; }

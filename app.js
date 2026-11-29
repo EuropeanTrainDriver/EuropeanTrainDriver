@@ -95,7 +95,7 @@ setInterval(() => {
     }
 }, 1000);
 
-// --- DYNAMIC TRACK AUDIO & ADVANCED TELEMETRY ---
+// --- DYNAMIC ADVANCED TELEMETRY ---
 window.addEventListener('scroll', () => {
     if (emergencyActive) return; 
 
@@ -112,7 +112,6 @@ window.addEventListener('scroll', () => {
         
         const speedVal = document.getElementById('speed-val');
         const tractionVal = document.getElementById('traction-val');
-        const trackAudio = document.getElementById('sound-tracks');
         
         if(speedVal) {
             speedVal.textContent = speed.toString().padStart(3, '0');
@@ -131,19 +130,6 @@ window.addEventListener('scroll', () => {
         if(tractionVal) {
             tractionVal.textContent = traction.toString().padStart(3, '0');
         }
-
-        if(trackAudio) {
-            if(speed > 0) {
-                trackAudio.playbackRate = 0.5 + (scrollPercent * 1.5);
-                trackAudio.volume = 0.3; 
-                let playPromise = trackAudio.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(error => { });
-                }
-            } else {
-                trackAudio.pause();
-            }
-        }
     }
 });
 
@@ -153,9 +139,7 @@ document.getElementById("btn-emergency-brake")?.addEventListener("click", () => 
     emergencyActive = true;
     
     const alarmAudio = document.getElementById("sound-alarm");
-    const trackAudio = document.getElementById("sound-tracks");
     if(alarmAudio) { alarmAudio.volume = 0.6; alarmAudio.play(); }
-    if(trackAudio) { trackAudio.pause(); }
 
     document.getElementById("emergency-alarm").classList.add("active");
     
@@ -209,10 +193,9 @@ db.collection("settings").doc("radio").onSnapshot((doc) => {
         const player = document.getElementById("station-radio");
         const newUrl = doc.data().url;
         if(player.src !== newUrl) {
-            player.pause();
             player.src = newUrl;
             player.load(); 
-            showToast("Radio Stream Updated. Click Play.", "success");
+            showToast("Radio Stream Updated. Uključi 'Play'!", "success");
         }
     }
 });
@@ -220,8 +203,8 @@ db.collection("settings").doc("radio").onSnapshot((doc) => {
 document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
-    if (url.includes("youtube.com") || url.includes("youtu.be")) {
-        showToast("ERROR: Youtube links not supported. Use direct audio stream (.mp3).", "error");
+    if (url.includes("http://")) {
+        showToast("UPOZORENJE: Link mora da bude 'https://' inače ga pretraživač blokira!", "error");
         return;
     }
     if (url) {

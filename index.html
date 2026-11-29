@@ -31,7 +31,7 @@
         <div class="alarm-text">EMERGENCY STOP<br>SIFA ACTIVATED</div>
     </div>
 
-    <!-- ADVANCED CAB CONTROLS -->
+    <!-- ADVANCED CAB CONTROLS: HUD, GAUGES, THROTTLE & BRAKE -->
     <div class="hud-container hide-mobile">
         <div class="hud-gauges-wrapper">
             <div class="hud-gauge">
@@ -70,7 +70,6 @@
     <audio id="sound-horn" src="https://assets.mixkit.co/active_storage/sfx/1077/1077-preview.mp3" preload="auto"></audio>
     <audio id="sound-announce" src="https://assets.mixkit.co/active_storage/sfx/2481/2481-preview.mp3" preload="auto"></audio>
     <audio id="sound-alarm" src="https://assets.mixkit.co/active_storage/sfx/992/992-preview.mp3" preload="auto"></audio>
-    <audio id="sound-tracks" src="https://assets.mixkit.co/active_storage/sfx/2873/2873-preview.mp3" loop preload="auto"></audio>
 
     <div id="toast-container" class="toast-container"></div>
 
@@ -154,7 +153,7 @@
                     <h3 class="mod-subtitle">2. Global Radio Frequency</h3>
                     <div class="mod-form-wrapper">
                         <div class="mod-grid">
-                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (.mp3 or standard stream)...">
+                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (must be HTTPS)...">
                             <button id="set-radio-btn" class="btn-secondary">Lock Frequency</button>
                         </div>
                     </div>
