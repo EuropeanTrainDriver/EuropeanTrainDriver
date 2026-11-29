@@ -28,44 +28,6 @@
     <div class="vignette-overlay"></div>
     <div class="embers-overlay"></div> 
 
-    <!-- SIFA EMERGENCY ALARM -->
-    <div class="emergency-alarm-overlay" id="emergency-alarm">
-        <div class="alarm-text">EMERGENCY STOP<br><span style="font-size: 0.5em;">SIFA ACTIVATED</span></div>
-    </div>
-
-    <!-- ADVANCED CAB CONTROLS HUD -->
-    <div class="hud-container hide-mobile">
-        <div class="cab-switches glass-panel-light">
-            <button id="btn-cab-light" class="cab-switch-btn" title="Cab Light">💡</button>
-            <button id="btn-tunnel" class="cab-switch-btn" title="Tunnel Mode">🚇</button>
-            <button id="btn-wipers" class="cab-switch-btn" title="Wipers">🧽</button>
-            <button id="btn-weather" class="cab-switch-btn" title="Rain">🌧️</button>
-        </div>
-
-        <div class="hud-gauges-wrapper">
-            <div class="hud-gauge glass-panel-light">
-                <div class="speed-value" id="traction-val">000</div>
-                <div class="speed-unit">kN TRACT</div>
-            </div>
-            <div class="hud-speedometer glass-panel-light">
-                <div class="speed-value" id="speed-val">000</div>
-                <div class="speed-unit">KM/H</div>
-            </div>
-            <div class="hud-gauge glass-panel-light">
-                <div class="speed-value" id="brake-val" style="color: var(--terminal-green);">5.0</div>
-                <div class="speed-unit">BAR BRAKE</div>
-            </div>
-        </div>
-        
-        <div class="throttle-ui glass-panel-light">
-            <div class="throttle-track">
-                <div class="throttle-handle" id="throttle-handle">≡</div>
-            </div>
-            <div class="throttle-label">POWER</div>
-        </div>
-        <button class="emergency-brake-btn" id="btn-emergency-brake">STOP</button>
-    </div>
-
     <!-- BOOT SEQUENCE -->
     <div id="boot-sequence" class="boot-sequence">
         <div class="boot-content">
@@ -284,7 +246,7 @@
                     <button id="btn-add-dj-playlist" class="btn-primary" style="width: auto; background: var(--signal-yellow); color: #000;">+ Add</button>
                     <button id="btn-shuffle-dj" class="btn-secondary" style="width: auto; border-color: var(--signal-yellow); color: var(--signal-yellow);">🔀 Shuffle</button>
                     <button id="btn-stop-dj" class="btn-secondary" style="width: auto; border-color: var(--station-red); color: var(--station-red);">Stop All</button>
-                    <!-- 🌟 NOVO: Dugme za utišavanje samo tebi -->
+                    <button id="btn-clear-playlist" class="btn-secondary" style="width: auto; border-color: #ef4444; color: #ef4444;">🗑️ Clear All</button>
                     <button id="btn-mute-dj" class="btn-secondary" style="width: auto; border-color: #3b82f6; color: #3b82f6;">🔇 Mute For Me</button>
                 </div>
 

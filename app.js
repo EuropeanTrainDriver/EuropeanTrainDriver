@@ -290,46 +290,6 @@ setInterval(() => {
     if(clockEl) clockEl.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
 }, 1000);
 
-window.addEventListener('scroll', () => {
-    if (emergencyActive) return; 
-    const scrollTotal = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPos = window.scrollY;
-    if(scrollTotal > 0) {
-        const scrollPercent = scrollPos / scrollTotal;
-        const handle = document.getElementById('throttle-handle');
-        if(handle) handle.style.top = `${scrollPercent * 90}%`; 
-        let speed = Math.floor(scrollPercent * 330); 
-        let traction = Math.floor(scrollPercent * 300); 
-        
-        const speedVal = document.getElementById('speed-val');
-        if(speedVal) {
-            speedVal.textContent = speed.toString().padStart(3, '0');
-            if (speed > 250) { speedVal.style.color = 'var(--station-red)'; speedVal.style.textShadow = '0 0 10px var(--station-red)';
-            } else if (speed > 160) { speedVal.style.color = 'var(--signal-yellow)'; speedVal.style.textShadow = '0 0 10px var(--signal-yellow)';
-            } else { speedVal.style.color = 'var(--terminal-green)'; speedVal.style.textShadow = '0 0 10px var(--terminal-green)'; }
-        }
-        const tractionVal = document.getElementById('traction-val');
-        if(tractionVal) tractionVal.textContent = traction.toString().padStart(3, '0');
-    }
-});
-
-document.getElementById("btn-emergency-brake")?.addEventListener("click", () => {
-    if(emergencyActive) return; emergencyActive = true;
-    if(window.AudioEngine) window.AudioEngine.playSfx('sound-alarm', 0.6);
-    document.getElementById("emergency-alarm").classList.add("active");
-    
-    const speedVal = document.getElementById("speed-val"); const tractionVal = document.getElementById("traction-val"); const brakeVal = document.getElementById("brake-val");
-    if(speedVal) { speedVal.textContent = "000"; speedVal.style.color = 'var(--station-red)'; speedVal.style.textShadow = '0 0 15px var(--station-red)'; }
-    if(tractionVal) tractionVal.textContent = "000";
-    if(brakeVal) { brakeVal.textContent = "0.0"; brakeVal.style.color = 'var(--station-red)'; brakeVal.style.textShadow = '0 0 10px var(--station-red)'; }
-
-    setTimeout(() => {
-        emergencyActive = false; document.getElementById("emergency-alarm").classList.remove("active");
-        if(brakeVal) { brakeVal.textContent = "5.0"; brakeVal.style.color = 'var(--terminal-green)'; brakeVal.style.textShadow = 'none'; }
-        window.dispatchEvent(new Event('scroll')); 
-    }, 5000);
-});
-
 const mobileBtn = document.getElementById('mobile-menu-toggle');
 const navContent = document.getElementById('nav-content');
 mobileBtn.addEventListener('click', () => navContent.classList.toggle('show-mobile'));
