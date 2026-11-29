@@ -23,17 +23,15 @@ body {
     overflow-x: hidden;
 }
 
-/* 🌟 CAB LIGHT DYNAMICS */
+/* CAB LIGHT DYNAMICS */
 body.cab-light-active {
     --glass-bg: rgba(40, 35, 20, 0.9);
     --cab-light: rgba(250, 204, 21, 0.08);
     --glass-border: rgba(250, 204, 21, 0.3);
 }
 
-/* 🌟 TUNNEL MODE (MRAK) */
-body.tunnel-mode .tunnel-overlay {
-    opacity: 1;
-}
+/* TUNNEL MODE */
+body.tunnel-mode .tunnel-overlay { opacity: 1; }
 body.tunnel-mode .glass-panel {
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 50px rgba(56, 189, 248, 0.2), 0 20px 40px rgba(0,0,0,0.9);
     border-color: rgba(56, 189, 248, 0.5);
@@ -50,11 +48,11 @@ body.tunnel-mode .glass-panel {
 ::-webkit-scrollbar-thumb { background: #262626; border-top: 3px solid #0a0a0a; border-bottom: 3px solid #0a0a0a; border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--station-red); }
 
-/* DYNAMIC STEAM TRAIN BACKGROUND */
+/* 🌟 DYNAMIC RAILWAY BACKGROUND (Nova prelepa slika pruge) */
 .dynamic-bg {
     position: fixed; top: -5%; left: -5%; width: 110%; height: 110%; z-index: -7; 
     background-color: #0a0a0a;
-    background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.98)), url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Dampflok_BR_01_1066_-_Flickr_-_Ralf_Lampe.jpg/2560px-Dampflok_BR_01_1066_-_Flickr_-_Ralf_Lampe.jpg');
+    background-image: linear-gradient(rgba(10, 10, 10, 0.7), rgba(10, 10, 10, 0.95)), url('https://images.unsplash.com/photo-1496228253681-332e92c2b3d1?auto=format&fit=crop&w=2000&q=80');
     background-size: cover; background-position: center;
     animation: slowPan 40s linear infinite alternate;
 }
@@ -125,7 +123,7 @@ body.tunnel-mode .glass-panel {
 .alarm-text { font-size: 5rem; font-family: 'Courier New', Courier, monospace; font-weight: 900; color: #fff; text-align: center; text-shadow: 0 0 20px #000, 0 0 30px var(--station-red); }
 @keyframes flashRed { 0% { background: rgba(220, 38, 38, 0.3); } 100% { background: rgba(220, 38, 38, 0.7); } }
 
-/* 🌟 ADVANCED HUD & GAUGES */
+/* ADVANCED HUD & GAUGES */
 .hud-container {
     position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
     display: flex; flex-direction: column; align-items: center; gap: 15px; z-index: 1000;
@@ -208,14 +206,14 @@ body.tunnel-mode .glass-panel {
 .brand span { color: var(--station-red); }
 .brand-logo { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--station-red); box-shadow: 0 0 10px var(--station-red-glow); object-fit: cover; }
 
-.nav-content { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-left: 2rem; }
-.nav-links { list-style: none; display: flex; gap: 1rem; }
+.nav-content { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-left: 2rem; flex-wrap: wrap;}
+.nav-links { list-style: none; display: flex; gap: 1rem; flex-wrap: wrap;}
 .nav-item { background: none; border: none; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); cursor: pointer; padding: 0.5rem; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
 .nav-item:hover, .nav-item.active { color: var(--text-primary); border-bottom: 2px solid var(--station-red); text-shadow: 0 0 8px rgba(255,255,255,0.3);}
-.nav-actions { display: flex; gap: 0.8rem; align-items: center; }
+.nav-actions { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;}
 .mobile-menu-btn { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.8rem; cursor: pointer; z-index: 200; position: relative;}
 
-/* GLOBAL RADIO PLAYER */
+/* GLOBAL RADIO PLAYER STYLING */
 .global-radio-container { display: flex; align-items: center; gap: 10px; background: #000; padding: 5px 15px; border-radius: 4px; border: 1px solid #333; }
 .radio-icon { font-size: 1.2rem; color: var(--signal-yellow); animation: blink 2s infinite; }
 .custom-audio-player { height: 30px; width: 150px; outline: none; }
@@ -367,17 +365,11 @@ aside { display: flex; flex-direction: column; gap: 2rem; }
 .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px;}
 .toast { background: var(--signal-yellow); color: #000; font-weight: bold; padding: 1rem 1.5rem; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); text-transform: uppercase;}
 
-/* MOBILE RESPONSIVE MEDIA QUERIES */
-@media (max-width: 992px) {
-    .container { grid-template-columns: 1fr; gap: 2rem; margin: 2rem auto;}
-    aside { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .chat-layout { grid-template-columns: 1fr; }
-    .chat-sidebar { display: none; }
-    .global-radio-container { display: none; }
-}
-@media (max-width: 768px) {
-    .hero { padding: 4rem 1rem; }
-    .hero h1 { font-size: 2.2rem; }
+/* ========================================= */
+/* 📱 1. RESPONSIVE FIX (Laptop & Mobilni)   */
+/* ========================================= */
+@media (max-width: 1150px) {
+    /* Povećan breakpoint da dugmići nikad ne beže sa manjih laptopova */
     .mobile-menu-btn { display: block; }
     .nav-content { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: #0a0a0a; padding: 1rem; border-bottom: 2px solid #262626; margin: 0;}
     .nav-content.show-mobile { display: flex; }
@@ -386,6 +378,19 @@ aside { display: flex; flex-direction: column; gap: 2rem; }
     .nav-actions { flex-direction: column; width: 100%; margin-top: 1rem; gap: 0.5rem; }
     .nav-btn-small { width: 100%; text-align: center; }
     .global-radio-container { display: flex; justify-content: center; width: 100%; margin-bottom: 1rem; }
+}
+
+@media (max-width: 992px) {
+    .container { grid-template-columns: 1fr; gap: 2rem; margin: 2rem auto;}
+    aside { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .chat-layout { grid-template-columns: 1fr; }
+    .chat-sidebar { display: none; }
+    .hud-container { transform: scale(0.8) translateY(-50%); right: 5px; } /* Manji HUD na tabletima */
+}
+
+@media (max-width: 768px) {
+    .hero { padding: 4rem 1rem; }
+    .hero h1 { font-size: 2.2rem; }
     .hide-mobile { display: none !important; }
     aside { grid-template-columns: 1fr; }
     .mod-grid { grid-template-columns: 1fr; }

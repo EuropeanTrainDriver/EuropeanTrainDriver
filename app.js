@@ -14,7 +14,7 @@ let activeCategory = "All";
 let currentUserNick = "";
 let emergencyActive = false;
 
-// --- 🌟 NOVO: TUNNEL MODE ---
+// --- TUNNEL MODE ---
 let tunnelOn = false;
 document.getElementById("btn-tunnel")?.addEventListener("click", (e) => {
     tunnelOn = !tunnelOn;
@@ -95,7 +95,7 @@ setInterval(() => {
     }
 }, 1000);
 
-// --- 🌟 NOVO: DYNAMIC TRACK AUDIO & ADVANCED TELEMETRY ---
+// --- DYNAMIC TRACK AUDIO & ADVANCED TELEMETRY ---
 window.addEventListener('scroll', () => {
     if (emergencyActive) return; 
 
@@ -108,13 +108,12 @@ window.addEventListener('scroll', () => {
         if(handle) handle.style.top = `${scrollPercent * 90}%`; 
         
         let speed = Math.floor(scrollPercent * 330); 
-        let traction = Math.floor(scrollPercent * 300); // Max 300 kN vučne sile
+        let traction = Math.floor(scrollPercent * 300); 
         
         const speedVal = document.getElementById('speed-val');
         const tractionVal = document.getElementById('traction-val');
         const trackAudio = document.getElementById('sound-tracks');
         
-        // --- Vizuelizacija Brzinomera ---
         if(speedVal) {
             speedVal.textContent = speed.toString().padStart(3, '0');
             if (speed > 250) {
@@ -129,21 +128,17 @@ window.addEventListener('scroll', () => {
             }
         }
         
-        // --- Vizuelizacija Vučne sile (Traction) ---
         if(tractionVal) {
             tractionVal.textContent = traction.toString().padStart(3, '0');
         }
 
-        // --- Zvučni Motor (Track Audio Dynamics) ---
         if(trackAudio) {
             if(speed > 0) {
-                // Ubrzavamo tempo zvuka kako voz ide brže (od 0.5x do 2.0x normalne brzine)
                 trackAudio.playbackRate = 0.5 + (scrollPercent * 1.5);
-                trackAudio.volume = 0.3; // Suptilno u pozadini
-                // Browsers mogu blokirati play() pre prve interakcije, pa hvatamo grešku
+                trackAudio.volume = 0.3; 
                 let playPromise = trackAudio.play();
                 if (playPromise !== undefined) {
-                    playPromise.catch(error => { /* Auto-play sprečen, čeka klik */ });
+                    playPromise.catch(error => { });
                 }
             } else {
                 trackAudio.pause();
@@ -157,16 +152,13 @@ document.getElementById("btn-emergency-brake")?.addEventListener("click", () => 
     if(emergencyActive) return;
     emergencyActive = true;
     
-    // Play Alarm & Stop Track Sound
     const alarmAudio = document.getElementById("sound-alarm");
     const trackAudio = document.getElementById("sound-tracks");
     if(alarmAudio) { alarmAudio.volume = 0.6; alarmAudio.play(); }
     if(trackAudio) { trackAudio.pause(); }
 
-    // Flash Red Overlay
     document.getElementById("emergency-alarm").classList.add("active");
     
-    // Force Gauges to Zero
     const speedVal = document.getElementById("speed-val");
     const tractionVal = document.getElementById("traction-val");
     const brakeVal = document.getElementById("brake-val");
@@ -178,14 +170,12 @@ document.getElementById("btn-emergency-brake")?.addEventListener("click", () => 
     }
     if(tractionVal) tractionVal.textContent = "000";
     
-    // Pritisak u kocnicama pada na 0.0 pri hitnom kocenju
     if(brakeVal) {
         brakeVal.textContent = "0.0";
         brakeVal.style.color = 'var(--station-red)';
         brakeVal.style.textShadow = '0 0 10px var(--station-red)';
     }
 
-    // Auto-Reset Alarm after 5 seconds
     setTimeout(() => {
         emergencyActive = false;
         document.getElementById("emergency-alarm").classList.remove("active");
