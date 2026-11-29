@@ -14,10 +14,9 @@ let activeCategory = "All";
 let currentUserNick = "";
 let emergencyActive = false;
 let isMutedForMe = false;
-const sessionId = "GUEST_" + Math.random().toString(36).substr(2, 9);
 
 // =======================================================
-// ADVANCED CHAT DJ LOGIC
+// 24/7 RADIO CHAT DJ LOGIKA (BESKONAČNI LOOP I SINHRONIZACIJA)
 // =======================================================
 const tag = document.createElement('script');
 tag.src = "https://www.youtube.com/iframe_api";
@@ -26,7 +25,7 @@ firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
 let djPlayer = null;
 let isDjReady = false;
-let latestDjVideoId = "";
+let latestDjData = { videoId: "", startTime: 0 };
 
 window.onYouTubeIframeAPIReady = function() {
     djPlayer = new YT.Player('dj-yt-player', {
@@ -35,21 +34,57 @@ window.onYouTubeIframeAPIReady = function() {
         events: {
             'onReady': () => {
                 isDjReady = true;
-                applyDjLogic();
+                applyDjRadioSync();
+            },
+            'onStateChange': (event) => {
+                // Kada pesma dođe do kraja, automatski je vrti ponovo od početka (24/7 radio)
+                if (event.data === YT.PlayerState.ENDED && latestDjData.videoId) {
+                    djPlayer.seekTo(0);
+                    djPlayer.playVideo();
+                }
+                // Kada video krene da se učitava/svira, proveravamo da li je prošao prvi krug
+                if (event.data === YT.PlayerState.PLAYING && latestDjData.videoId) {
+                    syncToExactLoopPosition();
+                }
             },
             'onError': (e) => console.log("YT DJ Error:", e)
         }
     });
 };
 
-function applyDjLogic() {
+// Pomoćna funkcija koja precizno računa gde je pesma stala (čak i ako se već obrnula 5 puta)
+let hasSyncedCurrentLoad = false;
+function syncToExactLoopPosition() {
+    if (hasSyncedCurrentLoad || !djPlayer || !djPlayer.getDuration) return;
+    
+    const duration = djPlayer.getDuration();
+    if (duration && duration > 0 && latestDjData.startTime > 0) {
+        const totalElapsedSeconds = Math.floor((Date.now() - latestDjData.startTime) / 1000);
+        // Modulo (%) računa tačnu sekundu unutar trenutnog kruga pesme
+        const exactCurrentSecond = totalElapsedSeconds % Math.floor(duration);
+        
+        // Ako je razlika veća od 3 sekunde, premotaj na tačan trenutak
+        if (Math.abs(djPlayer.getCurrentTime() - exactCurrentSecond) > 3) {
+            djPlayer.seekTo(exactCurrentSecond, true);
+        }
+        hasSyncedCurrentLoad = true;
+    }
+}
+
+function applyDjRadioSync() {
     if(!isDjReady || !djPlayer) return;
     const btnSync = document.getElementById("btn-sync-dj");
+    hasSyncedCurrentLoad = false;
 
-    if(latestDjVideoId) {
+    if(latestDjData.videoId) {
         const isChatActive = document.getElementById("section-chat").classList.contains("active-section");
         if(isChatActive) {
-            djPlayer.loadVideoById(latestDjVideoId);
+            const initialElapsed = Math.floor((Date.now() - latestDjData.startTime) / 1000);
+            
+            djPlayer.loadVideoById({
+                videoId: latestDjData.videoId,
+                startSeconds: initialElapsed > 0 ? initialElapsed : 0
+            });
             
             if(isModerator && isMutedForMe) {
                 djPlayer.mute();
@@ -63,9 +98,9 @@ function applyDjLogic() {
                 } else if(btnSync) {
                     btnSync.style.display = "none";
                 }
-            }, 1000);
+            }, 1200);
         } else {
-            djPlayer.cueVideoById(latestDjVideoId);
+            djPlayer.cueVideoById(latestDjData.videoId);
             if(btnSync) btnSync.style.display = "none";
         }
     } else {
@@ -74,18 +109,23 @@ function applyDjLogic() {
     }
 }
 
+// Slušamo promene u bazi u realnom vremenu
 db.collection("settings").doc("chat_dj").onSnapshot((doc) => {
     if(doc.exists) {
-        latestDjVideoId = doc.data().videoId || "";
-        applyDjLogic();
+        latestDjData = {
+            videoId: doc.data().videoId || "",
+            startTime: doc.data().startTime || Date.now()
+        };
+        applyDjRadioSync();
     }
 });
 
 document.getElementById("btn-sync-dj")?.addEventListener("click", (e) => {
     if(isDjReady && djPlayer) {
+        hasSyncedCurrentLoad = false;
         djPlayer.playVideo();
         e.target.style.display = "none";
-        showToast("Povezan na DJ Stream!", "success");
+        showToast("Povezan na 24/7 DJ Radio!", "success");
     }
 });
 
@@ -160,10 +200,15 @@ window.deleteDjSong = function(docId) {
     .catch(err => showToast("Greška pri brisanju", "error"));
 }
 
+// Upisujemo tačno vreme (startTime) kada moderator pusti pesmu
 window.playDjSong = function(videoId) {
     if(!isModerator) return;
-    db.collection("settings").doc("chat_dj").set({ videoId: videoId, timestamp: Date.now() });
-    showToast("Pesma se emituje uživo!", "success");
+    db.collection("settings").doc("chat_dj").set({ 
+        videoId: videoId, 
+        startTime: Date.now(), 
+        timestamp: Date.now() 
+    });
+    showToast("24/7 Radio stream je pokrenut!", "success");
 }
 
 document.getElementById("btn-clear-playlist")?.addEventListener("click", async () => {
@@ -215,7 +260,7 @@ document.getElementById("btn-mute-dj")?.addEventListener("click", (e) => {
 
 document.getElementById("btn-stop-dj")?.addEventListener("click", () => {
     if(!isModerator) return;
-    db.collection("settings").doc("chat_dj").set({ videoId: "", timestamp: Date.now() });
+    db.collection("settings").doc("chat_dj").set({ videoId: "", startTime: 0, timestamp: Date.now() });
     showToast("DJ Stream zaustavljen.");
 });
 
@@ -241,11 +286,11 @@ document.getElementById("btn-emoji-toggle")?.addEventListener("click", () => {
 });
 
 // =======================================================
-// REAL-TIME PRESENCE SISTEM (BRZO BRIŠANJE NEAKTIVNIH)
+// REAL-TIME PRESENCE SISTEM (SAMO PRIJAVLJENI U ČETU)
 // =======================================================
 function updateGlobalPresence() {
     const nick = currentUserNick.trim();
-    if (!nick) return; // Ako nije unet nik, ne prijavljujemo ga na listu online chata
+    if (!nick) return;
 
     db.collection("presence").doc(nick).set({ 
         lastActive: firebase.firestore.FieldValue.serverTimestamp(), 
@@ -254,14 +299,12 @@ function updateGlobalPresence() {
     }, { merge: true });
 }
 
-// Šaljemo signal da je korisnik tu na svakih 15 sekundi
 setInterval(() => {
     if (currentUserNick) {
         updateGlobalPresence();
     }
 }, 15000);
 
-// Kada korisnik zatvori tab ili ode sa sajta, brišemo ga iz baze
 window.addEventListener("beforeunload", () => {
     if (currentUserNick) {
         db.collection("presence").doc(currentUserNick).delete();
@@ -282,17 +325,14 @@ document.getElementById("chat-nickname")?.addEventListener("input", (e) => {
             license.classList.remove("hidden-for-users");
             if(licenseName) licenseName.textContent = currentUserNick.toUpperCase();
         }
-        updateGlobalPresence(); // Odmah ga upisujemo kad unese nik
+        updateGlobalPresence();
     } else {
         chatInput.disabled = true; sendBtn.disabled = true;
         if(license) license.classList.add("hidden-for-users");
     }
 });
 
-// Slušamo ko je online u poslednjih 30 sekundi (vrlo brzo nestaju kad zatvore sajt)
 setInterval(() => {
-    const thirtySecondsAgo = Date.now() - 30000;
-    
     db.collection("presence").onSnapshot((snapshot) => {
         const statOnline = document.getElementById("stat-online");
         const list = document.getElementById("online-users-list");
@@ -302,7 +342,6 @@ setInterval(() => {
 
         snapshot.forEach(doc => {
             const data = doc.data();
-            // Proveravamo da li je aktivan (gledamo server timestamp ili lokalno vreme)
             if (data.lastActive) {
                 const lastActiveTime = data.lastActive.toMillis ? data.lastActive.toMillis() : data.lastActive;
                 
@@ -313,7 +352,6 @@ setInterval(() => {
                         list.innerHTML += `<li class="online-user ${modClass}" onclick="mentionUser('${doc.id}')">${doc.id}</li>`;
                     }
                 } else if (Date.now() - lastActiveTime >= 35000) {
-                    // Automatski brišemo neaktivne iz baze da ne prave gužvu
                     db.collection("presence").doc(doc.id).delete();
                 }
             }
@@ -383,12 +421,8 @@ document.querySelectorAll('.nav-item').forEach(btn => {
         navContent.classList.remove('show-mobile');
 
         if(isDjReady && djPlayer) {
-            if (target === 'section-chat' && latestDjVideoId) {
-                djPlayer.playVideo();
-                setTimeout(() => {
-                    const btnSync = document.getElementById("btn-sync-dj");
-                    if(djPlayer.getPlayerState() !== 1 && btnSync && (!isModerator || !isMutedForMe)) btnSync.style.display = "block";
-                }, 1000);
+            if (target === 'section-chat' && latestDjData.videoId) {
+                applyDjRadioSync();
             } else {
                 djPlayer.pauseVideo();
             }
