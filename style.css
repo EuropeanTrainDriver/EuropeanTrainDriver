@@ -6,6 +6,7 @@
     --signal-cyan-glow: rgba(56, 189, 248, 0.6);
     --signal-red: #ef4444;
     --signal-green: #10b981;
+    --signal-amber: #f59e0b;
     --text-primary: #f8fafc;
     --text-muted: #94a3b8;
 }
@@ -25,28 +26,44 @@ body {
 ::-webkit-scrollbar-thumb { background: #1e293b; border-top: 4px solid #020617; border-bottom: 4px solid #020617; border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--signal-cyan); }
 
-/* DYNAMIC STEAM TRAIN BACKGROUND (Fixed) */
+/* 🌟 DYNAMIC STEAM TRAIN BACKGROUND */
 .dynamic-bg {
     position: fixed; 
-    top: 0; 
-    left: 0; 
-    width: 100vw; 
-    height: 100vh; 
-    z-index: -5; /* Čvrsto drži pozadinu ispod svega */
+    top: -5%; 
+    left: -5%; 
+    width: 110%; 
+    height: 110%; 
+    z-index: -5; 
     background-color: #020617;
-    background-image: linear-gradient(rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.9)), url('https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=2000&q=80');
+    /* Jasan prikaz autentične parne lokomotive na vijaduktu (Jacobite Steam Train) */
+    background-image: linear-gradient(rgba(2, 6, 23, 0.75), rgba(2, 6, 23, 0.95)), url('https://images.unsplash.com/photo-1520106212299-d99c443e4568?auto=format&fit=crop&w=2000&q=80');
     background-size: cover; 
     background-position: center;
+    animation: slowPan 40s linear infinite alternate;
+}
+@keyframes slowPan { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.05) translate(-1%, -1%); } }
+
+/* 🌟 FLYING EMBERS EFFECT */
+.embers-overlay {
+    position: fixed; inset: 0; z-index: -4; pointer-events: none;
+    background-image: radial-gradient(circle, var(--signal-amber) 1px, transparent 2px);
+    background-size: 150px 150px;
+    opacity: 0.15;
+    animation: driftUp 20s linear infinite;
+}
+@keyframes driftUp {
+    0% { background-position: 0px 150px; }
+    100% { background-position: -50px -150px; }
 }
 
 .film-grain {
-    position: fixed; inset: 0; z-index: -4; opacity: 0.05; pointer-events: none;
+    position: fixed; inset: 0; z-index: -3; opacity: 0.06; pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     animation: grainShift 8s steps(10) infinite;
 }
 @keyframes grainShift { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-5px, 5px); } }
 
-.vignette-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -3; background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 120%); }
+.vignette-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -2; background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.95) 120%); }
 
 /* BOOT SEQUENCE */
 .boot-sequence { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; justify-content: center; align-items: center; text-align: center; font-family: monospace; color: var(--signal-cyan); transition: opacity 1s ease; }
@@ -58,7 +75,7 @@ body {
 .glass-panel-nav { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(30px); border-bottom: 1px solid var(--glass-border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.9); }
 .brand { display: flex; align-items: center; gap: 15px; font-size: 1.4rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; z-index: 200; position: relative;}
 .brand span { color: var(--signal-cyan); }
-.brand-logo { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--signal-cyan); box-shadow: 0 0 10px var(--signal-cyan-glow); object-fit: cover; }
+.brand-logo { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--signal-cyan); box-shadow: 0 0 15px var(--signal-cyan-glow); object-fit: cover; }
 
 .nav-content { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-left: 2rem; }
 .nav-links { list-style: none; display: flex; gap: 1rem; }

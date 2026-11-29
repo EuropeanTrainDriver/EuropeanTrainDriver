@@ -31,11 +31,12 @@ window.addEventListener('load', () => {
 // --- GLOBAL RADIO LOGIC & VALIDATION ---
 db.collection("settings").doc("radio").onSnapshot((doc) => {
     if(doc.exists) {
+        // Selektujemo direktno audio element, a NE source tag
         const player = document.getElementById("station-radio");
         const newUrl = doc.data().url;
         if(player.src !== newUrl) {
             player.src = newUrl;
-            player.load(); // CRUCIAL FIX: Primorava pregledač da učita novi audio stream
+            player.load(); // Prisilno učitava novi link
             showToast("Global Radio Station Updated!", "success");
         }
     }
@@ -45,7 +46,6 @@ document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
     
-    // Provera za Youtube Linkove
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
         showToast("ERROR: Ne možete koristiti YouTube linkove za radio. Ubacite direktan stream link.", "error");
         return;
@@ -199,9 +199,6 @@ window.openTheater = function(videoId, docId, currentViews) {
     db.collection("videos").doc(docId).update({ views: currentViews + 1 });
     document.getElementById("theater-iframe").src = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1`;
     document.getElementById("theater-modal").classList.add('show');
-    // Utišaj radio dok se gleda video
-    const radio = document.getElementById("station-radio");
-    if(radio && !radio.paused) radio.pause();
 };
 document.getElementById("btn-close-theater").addEventListener("click", () => {
     document.getElementById("theater-iframe").src = ""; 
