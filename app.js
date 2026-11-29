@@ -21,10 +21,7 @@ window.addEventListener('scroll', () => {
     if(scrollTotal > 0) {
         const scrollPercent = scrollPos / scrollTotal;
         const handle = document.getElementById('throttle-handle');
-        if(handle) {
-            // Pomera ručicu od vrha (0%) do dna (približno 90% kako ne bi ispala)
-            handle.style.top = `${scrollPercent * 90}%`; 
-        }
+        if(handle) handle.style.top = `${scrollPercent * 90}%`; 
     }
 });
 
@@ -49,9 +46,10 @@ db.collection("settings").doc("radio").onSnapshot((doc) => {
         const player = document.getElementById("station-radio");
         const newUrl = doc.data().url;
         if(player.src !== newUrl) {
+            player.pause();
             player.src = newUrl;
             player.load(); 
-            showToast("Global Radio Station Updated!", "success");
+            showToast("Radio Stream Updated. Click Play.", "success");
         }
     }
 });
@@ -60,7 +58,7 @@ document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
-        showToast("ERROR: Ne možete koristiti YouTube linkove za radio. Ubacite direktan stream link.", "error");
+        showToast("ERROR: Youtube links not supported. Use direct audio stream (.mp3).", "error");
         return;
     }
     if (url) {
@@ -103,24 +101,17 @@ document.querySelectorAll('.nav-item').forEach(btn => {
     });
 });
 
-// --- AUTHENTICATION ---
+// --- AUTHENTICATION & SECURITY LOCKDOWN ---
 auth.onAuthStateChanged((user) => {
     isModerator = !!user;
-    document.getElementById("mod-btn").textContent = isModerator ? "🔓 Logout" : "🔒 Login";
+    document.getElementById("mod-btn").textContent = isModerator ? "🔓 Logout" : "🔒 Access";
     
-    const modElements = ["mod-panel", "mod-gallery-panel", "mod-timetable-panel", "mod-soundboard"];
-    modElements.forEach(id => {
-        const el = document.getElementById(id);
-        if(el) {
-            if (isModerator) el.classList.remove("hidden-for-users");
-            else el.classList.add("hidden-for-users");
+    document.querySelectorAll('.mod-only-element').forEach(el => {
+        if (isModerator) {
+            el.style.setProperty('display', 'block', 'important');
+        } else {
+            el.style.setProperty('display', 'none', 'important');
         }
-    });
-    if (isModerator) document.getElementById("mod-panel")?.classList.add("show");
-
-    document.querySelectorAll('.mod-only-btn').forEach(btn => {
-        if(isModerator) btn.classList.remove('hidden-for-users');
-        else btn.classList.add('hidden-for-users');
     });
 });
 
@@ -128,11 +119,17 @@ document.getElementById("submit-login-btn").addEventListener("click", () => {
     auth.signInWithEmailAndPassword(document.getElementById("mod-email").value, document.getElementById("mod-pass").value)
     .then(() => {
         document.getElementById('login-modal').classList.remove('show');
-        showToast("Access Granted.");
-    }).catch(err => showToast("Access Denied: " + err.message, "error"));
+        showToast("Authorization Granted.");
+        setTimeout(() => location.reload(), 1000); 
+    }).catch(err => showToast("Auth Failed: " + err.message, "error"));
 });
 document.getElementById("mod-btn").addEventListener("click", () => {
-    if (isModerator) { auth.signOut(); showToast("Disconnected."); }
+    if (isModerator) { 
+        auth.signOut().then(() => {
+            showToast("System Secured.");
+            setTimeout(() => location.reload(), 1000);
+        }); 
+    }
     else document.getElementById('login-modal').classList.add('show');
 });
 document.getElementById("btn-close-login").addEventListener("click", () => document.getElementById('login-modal').classList.remove('show'));
@@ -162,12 +159,12 @@ document.getElementById("publish-btn")?.addEventListener("click", async () => {
         const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(urlVal)}`);
         const data = await res.json();
         db.collection("videos").add({
-            title: data.title || "ETD Video", videoId: ytId, category: catVal, views: 0,
+            title: data.title || "ETD Operation", videoId: ytId, category: catVal, views: 0,
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
         document.getElementById("video-url").value = "";
-        showToast("Video published!");
-    } catch (err) { showToast("Error publishing video.", "error"); }
+        showToast("Route added to Network!");
+    } catch (err) { showToast("Error connecting to YT.", "error"); }
 });
 
 document.getElementById("category-tabs")?.addEventListener("click", (e) => {
@@ -189,8 +186,7 @@ function renderVideos() {
     filteredVideos.forEach((item, index) => {
         const card = document.createElement("div");
         card.className = `video-card`;
-        card.style.animationDelay = `${index * 0.08}s`; 
-
+        
         card.innerHTML = `
             <div class="preview-thumb" onclick="openTheater('${item.videoId}', '${item.id}', ${item.views})">
                 <img src="https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg" alt="thumbnail">
@@ -199,7 +195,7 @@ function renderVideos() {
             <div class="card-body">
                 <div class="card-meta">${item.category} • 👁️ ${item.views || 0}</div>
                 <h3>${item.title}</h3>
-                ${isModerator ? `<div class="card-footer"><button class="btn-icon btn-danger" onclick="deleteDoc('videos', '${item.id}')">Delete</button></div>` : ""}
+                ${isModerator ? `<button class="btn-secondary" style="width:100%; border-color:#dc2626; color:#dc2626; margin-top:10px;" onclick="deleteDoc('videos', '${item.id}')">Revoke Data</button>` : ""}
             </div>
         `;
         feed.appendChild(card);
@@ -231,7 +227,7 @@ db.collection("timetable").orderBy("time", "asc").onSnapshot((snapshot) => {
         let status = "SCHEDULED";
         let statusClass = "";
         if(d < now) { status = "DEPARTED"; statusClass = "status-on-time"; }
-        const modDel = isModerator ? `<button onclick="deleteDoc('timetable', '${doc.id}')" style="background:none; border:none; color:var(--signal-red); font-size:1.2rem; cursor:pointer; margin-left:15px;">✖</button>` : "";
+        const modDel = isModerator ? `<button onclick="deleteDoc('timetable', '${doc.id}')" style="background:none; border:none; color:var(--station-red); font-size:1.2rem; cursor:pointer; margin-left:15px;">✖</button>` : "";
         list.innerHTML += `<div class="schedule-row"><span>${dateStr} ${timeStr}</span><span>${item.route}</span><span class="${statusClass} hide-mobile">${status} ${modDel}</span></div>`;
     });
 });
@@ -256,19 +252,20 @@ db.collection("gallery").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
         const item = doc.data();
         grid.innerHTML += `
             <div class="gallery-item" style="padding: 1rem;">
-                <img src="${item.url}" alt="Gallery" style="border-radius: 6px; width: 100%; aspect-ratio: 16/9; object-fit: cover;">
-                ${isModerator ? `<button class="btn-icon btn-danger" style="margin-top:10px; width:100%;" onclick="deleteDoc('gallery', '${doc.id}')">Delete</button>` : ""}
+                <img src="${item.url}" alt="Gallery" style="border-radius: 4px; width: 100%; aspect-ratio: 16/9; object-fit: cover;">
+                ${isModerator ? `<button class="btn-secondary" style="margin-top:10px; width:100%; border-color:#dc2626; color:#dc2626;" onclick="deleteDoc('gallery', '${doc.id}')">Erase File</button>` : ""}
             </div>
         `;
     });
 });
 
 document.getElementById("add-image-btn")?.addEventListener("click", () => {
+    if (!isModerator) return;
     const url = document.getElementById("image-url").value.trim();
-    if(url && isModerator) {
+    if(url) {
         db.collection("gallery").add({ url: url, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
         document.getElementById("image-url").value = "";
-        showToast("Image added!");
+        showToast("Image stored!");
     }
 });
 
@@ -328,10 +325,16 @@ setInterval(() => {
         snapshot.forEach(doc => {
             const data = doc.data();
             const modClass = data.isMod ? "mod-online" : "";
-            list.innerHTML += `<li class="online-user ${modClass}">${doc.id}</li>`;
+            list.innerHTML += `<li class="online-user ${modClass}" onclick="mentionUser('${doc.id}')">${doc.id}</li>`;
         });
     });
 }, 5000);
+
+window.mentionUser = function(nick) {
+    if(!currentUserNick) return showToast("Set Call Sign first!", "warning");
+    const input = document.getElementById("chat-input");
+    input.value += `@${nick} `; input.focus();
+};
 
 // --- FOLLOWERS & CMS ---
 let followersCount = parseInt(localStorage.getItem('etd_followers_mock')) || 142;
@@ -340,24 +343,26 @@ document.getElementById("btn-follow-site")?.addEventListener("click", () => {
     followersCount++;
     localStorage.setItem('etd_followers_mock', followersCount);
     document.getElementById('stat-followers').textContent = followersCount;
-    showToast("Follower Registered! 🎉");
+    showToast("Follower Logged! 🎉");
 });
 
 window.editPage = function(elementId) {
+    if (!isModerator) return;
     const el = document.getElementById(elementId);
     el.contentEditable = "true"; el.focus();
-    el.style.border = "2px dashed var(--signal-cyan)";
-    showToast("Edit active. Click outside to save.", "warning");
-    el.onblur = function() { el.contentEditable = "false"; el.style.border = "none"; showToast("Saved!"); };
+    el.style.border = "2px dashed var(--station-red)";
+    showToast("System Edit active. Click outside to compile.", "warning");
+    el.onblur = function() { el.contentEditable = "false"; el.style.border = "none"; showToast("System Document compiled!"); };
 };
 
 window.deleteDoc = function(collection, docId) {
-    if(confirm("Confirm deletion?")) db.collection(collection).doc(docId).delete();
+    if (!isModerator) return;
+    if(confirm("Confirm permanent deletion of network asset?")) db.collection(collection).doc(docId).delete();
 }
 
 function showToast(msg, type='success') {
     const t = document.createElement('div'); t.className = `toast`; 
-    if(type === 'error') t.style.background = 'var(--signal-red)';
+    if(type === 'error') t.style.background = 'var(--station-red)';
     t.textContent = msg;
     document.getElementById("toast-container").appendChild(t);
     setTimeout(() => { t.remove(); }, 3500);

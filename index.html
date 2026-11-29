@@ -13,9 +13,9 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
-    <!-- ATMOSPHERIC LAYERS (World-Class Effects) -->
+    <!-- ATMOSPHERIC LAYERS -->
     <div class="dynamic-bg"></div>
-    <div class="steam-layer"></div> <!-- NOVA DINAMIČKA PARA -->
+    <div class="steam-layer"></div>
     <div class="film-grain"></div>
     <div class="vignette-overlay"></div>
     <div class="embers-overlay"></div> 
@@ -28,11 +28,12 @@
         <div class="throttle-label">POWER</div>
     </div>
 
+    <!-- BOOT SEQUENCE -->
     <div id="boot-sequence" class="boot-sequence">
         <div class="boot-content">
             <div class="spinner"></div>
-            <h2 class="glitch" data-text="INITIALIZING CENTRAL NETWORK...">INITIALIZING CENTRAL NETWORK...</h2>
-            <p id="boot-status">Establishing secure connection to Dispatch...</p>
+            <h2 class="glitch" data-text="INITIALIZING DISPATCH TERMINAL...">INITIALIZING DISPATCH TERMINAL...</h2>
+            <p id="boot-status">Establishing secure connection to Central Server...</p>
         </div>
     </div>
 
@@ -43,7 +44,7 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- TOP DISPATCH TICKER (LED MATRIX) -->
+    <!-- TOP DISPATCH TICKER -->
     <div class="dispatch-ticker">
         <span class="signal-indicator"><span class="signal-dot"></span> SECURE UPLINK</span>
         <span>•</span>
@@ -52,7 +53,7 @@
         <span id="ticker-latest">WAITING FOR NETWORK DATA...</span>
     </div>
 
-    <!-- PREMIUM NAVIGATION -->
+    <!-- INDUSTRIAL NAVIGATION -->
     <nav class="top-nav glass-panel-nav">
         <div class="brand">
             <!-- YOUTUBE PROFILE PICTURE -->
@@ -64,23 +65,22 @@
         
         <div class="nav-content" id="nav-content">
             <ul class="nav-links">
-                <li><button class="nav-item active" data-target="section-videos">Videos</button></li>
+                <li><button class="nav-item active" data-target="section-videos">Operations</button></li>
                 <li><button class="nav-item" data-target="section-timetable">Timetable</button></li>
-                <li><button class="nav-item" data-target="section-gallery">Gallery</button></li>
-                <li><button class="nav-item" data-target="section-chat">Live Chat 💬</button></li>
-                <li><button class="nav-item" data-target="section-about">About</button></li>
+                <li><button class="nav-item" data-target="section-gallery">Archives</button></li>
+                <li><button class="nav-item" data-target="section-chat">Comms 💬</button></li>
+                <li><button class="nav-item" data-target="section-about">Data</button></li>
             </ul>
             <div class="nav-actions">
                 <!-- GLOBAL RADIO PLAYER -->
                 <div class="global-radio-container">
                     <span class="radio-icon">📻</span>
-                    <audio id="station-radio" controls volume="0.5" class="custom-audio-player">
-                    </audio>
+                    <audio id="station-radio" controls volume="0.5" class="custom-audio-player"></audio>
                 </div>
                 
-                <a href="https://www.youtube.com/@EuropeanTrainDriver" target="_blank" class="btn-yt-subscribe nav-btn-small">▶ Sub</a>
+                <a href="https://www.youtube.com/@EuropeanTrainDriver" target="_blank" class="btn-yt-subscribe nav-btn-small">▶ YouTube</a>
                 <button id="btn-follow-site" class="btn-follow nav-btn-small">⭐ Follow</button>
-                <button id="mod-btn" class="btn-mod nav-btn-small">🔒 Login</button>
+                <button id="mod-btn" class="btn-mod nav-btn-small">🔒 Access</button>
             </div>
         </div>
     </nav>
@@ -89,22 +89,22 @@
     <section id="section-videos" class="page-section active-section">
         <header class="hero">
             <div class="hero-content">
-                <div class="hero-badge">Central Network • Global Portal</div>
+                <div class="hero-badge">Authorized Personnel Only</div>
                 <h1>European <span>Train Driver</span></h1>
-                <p>Experience the ultimate European rail journeys, ultra high-speed expresses, and massive freight hauls in cinematic 4K directly from the cab.</p>
+                <p>Authentic European rail operations, ultra high-speed expresses, and heavy freight haulage simulated in 4K resolution.</p>
             </div>
         </header>
 
         <div class="container">
             <main>
                 <!-- MODERATOR PANELS -->
-                <div id="mod-panel" class="mod-panel glass-panel hidden-for-users">
-                    <h2>➕ Dispatcher Control Hub</h2>
+                <div id="mod-panel" class="mod-panel glass-panel mod-only-element">
+                    <h2>⚙️ Dispatcher Control Hub</h2>
                     
-                    <h3 class="mod-subtitle">1. Dispatch New Video</h3>
+                    <h3 class="mod-subtitle">1. Authorize New Route (Video)</h3>
                     <div class="mod-form-wrapper" style="margin-bottom: 2rem;">
                         <div class="mod-grid">
-                            <input type="url" id="video-url" placeholder="YouTube link..." required>
+                            <input type="url" id="video-url" placeholder="Enter YouTube URL..." required>
                             <select id="video-category">
                                 <option value="High-Speed Rail">🚄 High-Speed Rail</option>
                                 <option value="Freight Trains">🚂 Freight Trains</option>
@@ -117,19 +117,19 @@
                         <button type="button" id="publish-btn" class="btn-primary">Execute Dispatch</button>
                     </div>
 
-                    <h3 class="mod-subtitle">2. Global Radio Settings</h3>
+                    <h3 class="mod-subtitle">2. Global Radio Frequency</h3>
                     <div class="mod-form-wrapper">
                         <div class="mod-grid">
-                            <input type="url" id="radio-url-input" placeholder="Radio Stream URL (.mp3 or stream link, NO YouTube)...">
-                            <button id="set-radio-btn" class="btn-secondary">Set Global Radio</button>
+                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (.mp3 or standard stream)...">
+                            <button id="set-radio-btn" class="btn-secondary">Lock Frequency</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="control-bar glass-panel">
-                    <input type="text" id="search-box" placeholder="🔍 Search database...">
+                    <input type="text" id="search-box" placeholder="🔍 Search network database...">
                     <div class="tabs" id="category-tabs">
-                        <button class="tab-btn active" data-cat="All">All Feed</button>
+                        <button class="tab-btn active" data-cat="All">All Operations</button>
                         <button class="tab-btn" data-cat="High-Speed Rail">🚄 High-Speed</button>
                         <button class="tab-btn" data-cat="Freight Trains">🚂 Freight</button>
                         <button class="tab-btn" data-cat="Cab View">🎥 Cab View</button>
@@ -143,7 +143,7 @@
 
             <aside>
                 <div class="widget glass-panel">
-                    <h3>📊 Telemetry</h3>
+                    <h3>📊 System Telemetry</h3>
                     <div class="telemetry-box">
                         <div class="telemetry-val" id="stat-videos">0</div>
                         <div class="telemetry-lbl">Active Routes</div>
@@ -154,7 +154,7 @@
                     </div>
                     <div class="telemetry-box">
                         <div class="telemetry-val" id="stat-followers">0</div>
-                        <div class="telemetry-lbl">Registered Drivers</div>
+                        <div class="telemetry-lbl">Verified Drivers</div>
                     </div>
                 </div>
                 
@@ -174,20 +174,22 @@
     <!-- SECTION: TIMETABLE -->
     <section id="section-timetable" class="page-section container">
         <div class="full-width-panel">
-            <h2 class="section-title">⏱️ Live Departure Board</h2>
-            <div id="mod-timetable-panel" class="mod-panel glass-panel hidden-for-users">
-                <h3>➕ Add Scheduled Run</h3>
+            <h2 class="section-title">⏱️ Station Departure Board</h2>
+            
+            <div id="mod-timetable-panel" class="mod-panel glass-panel mod-only-element">
+                <h3>➕ Input Scheduled Departure</h3>
                 <div class="mod-grid">
-                    <input type="text" id="route-name" placeholder="Route (e.g. Frankfurt - Koln)...">
+                    <input type="text" id="route-name" placeholder="Train/Route (e.g. ICE 3 - Frankfurt)...">
                     <input type="datetime-local" id="route-time">
-                    <button type="button" id="add-schedule-btn" class="btn-primary">Save</button>
+                    <button type="button" id="add-schedule-btn" class="btn-primary">Upload to Board</button>
                 </div>
             </div>
-            <div class="departure-board glass-panel">
+
+            <div class="departure-board">
                 <div class="board-header">
-                    <span>Time</span>
-                    <span>Destination</span>
-                    <span class="hide-mobile">Status</span>
+                    <span>Dep. Time</span>
+                    <span>Destination / Train</span>
+                    <span class="hide-mobile">Remarks</span>
                 </div>
                 <div id="schedule-list" class="board-content"></div>
             </div>
@@ -197,14 +199,16 @@
     <!-- SECTION: GALLERY -->
     <section id="section-gallery" class="page-section container">
         <div class="full-width-panel">
-            <h2 class="section-title">📸 Train Spotting Archives</h2>
-            <div id="mod-gallery-panel" class="mod-panel glass-panel hidden-for-users">
-                <h3>➕ Upload Image</h3>
+            <h2 class="section-title">📸 Spotting Archives</h2>
+            
+            <div id="mod-gallery-panel" class="mod-panel glass-panel mod-only-element">
+                <h3>➕ Store Image</h3>
                 <div class="mod-grid">
-                    <input type="url" id="image-url" placeholder="Image URL (jpg/png)...">
-                    <button type="button" id="add-image-btn" class="btn-primary">Upload</button>
+                    <input type="url" id="image-url" placeholder="Direct Image URL (jpg/png)...">
+                    <button type="button" id="add-image-btn" class="btn-primary">Store in Archive</button>
                 </div>
             </div>
+
             <div id="image-gallery-grid" class="gallery-grid"></div>
         </div>
     </section>
@@ -213,35 +217,35 @@
     <section id="section-chat" class="page-section container">
         <div class="chat-container glass-panel">
             <div class="chat-header">
-                <h2>💬 Central Dispatch Comms</h2>
+                <h2>💬 Dispatch Comms Terminal</h2>
             </div>
 
-            <div id="mod-soundboard" class="mod-panel glass-panel hidden-for-users" style="margin: 0; border-top:none; border-bottom: 2px solid var(--signal-cyan);">
-                <h3 style="color:var(--signal-cyan); font-size: 1rem;">🎛️ SFX Soundboard (Global)</h3>
+            <div id="mod-soundboard" class="mod-panel glass-panel mod-only-element" style="margin: 0; border-top:none; border-bottom: 2px solid var(--station-red);">
+                <h3 style="color:var(--station-red); font-size: 1rem;">🎛️ Terminal SFX Override (Global)</h3>
                 <div class="tabs">
-                    <button id="sfx-horn" class="btn-primary nav-btn-small" style="background:var(--signal-cyan); color:#000;">🚂 Horn</button>
-                    <button id="sfx-announce" class="btn-primary nav-btn-small" style="background:var(--text-primary); color:#000;">📢 Announce</button>
+                    <button id="sfx-horn" class="btn-primary nav-btn-small" style="background:var(--station-red); color:#fff; border-color:var(--station-red);">🚂 Horn</button>
+                    <button id="sfx-announce" class="btn-primary nav-btn-small" style="background:var(--signal-yellow); color:#000; border-color:var(--signal-yellow);">📢 Announce</button>
                 </div>
             </div>
             
             <div class="chat-layout">
                 <div class="chat-main">
-                    <div id="chat-messages" class="chat-messages">
-                        <div class="empty-msg">Waiting for connection... Set your nickname below.</div>
+                    <div id="chat-messages" class="chat-messages terminal-bg">
+                        <div class="empty-msg">SYSTEM READY. AWAITING CONNECTION... ENTER CALLSIGN BELOW.</div>
                     </div>
                     <div class="chat-input-area">
                         <div class="emoji-bar" id="emoji-bar">
                             <span class="emoji">😀</span> <span class="emoji">🚂</span> <span class="emoji">🚆</span> 
-                            <span class="emoji">🛤️</span> <span class="emoji">🚨</span> <span class="emoji">👋</span>
+                            <span class="emoji">🛤️</span> <span class="emoji">🚨</span> <span class="emoji">⚠️</span>
                         </div>
                         <div class="input-row">
                             <input type="text" id="chat-nickname" placeholder="Callsign..." class="chat-nick" maxlength="15">
-                            <input type="text" id="chat-input" placeholder="Message..." class="chat-text" disabled>
+                            <input type="text" id="chat-input" placeholder="Transmit data..." class="chat-text" disabled>
                             <button id="send-chat-btn" class="btn-primary" disabled>SEND</button>
                         </div>
                     </div>
                 </div>
-                <div class="chat-sidebar">
+                <div class="chat-sidebar terminal-sidebar">
                     <h3>🟢 Active Drivers</h3>
                     <ul id="online-users-list" class="online-list"></ul>
                 </div>
@@ -252,15 +256,15 @@
     <!-- SECTION: ABOUT -->
     <section id="section-about" class="page-section container">
         <div class="glass-panel text-page">
-            <h2>About & Privacy Policy</h2>
+            <h2>Data & Privacy Records</h2>
             <div id="about-content" class="editable-content">
-                <p>Welcome to European Train Driver. This is the official hub for all railway simulation content.</p>
+                <p>Welcome to European Train Driver. This is the official hub for all railway simulation content. All network data is strictly protected.</p>
             </div>
-            <button class="btn-primary mod-only-btn hidden-for-users" onclick="editPage('about-content')">✏️ Edit</button>
+            <button class="btn-primary mod-only-btn mod-only-element" onclick="editPage('about-content')">✏️ Modify Record</button>
         </div>
     </section>
 
-    <!-- MODALS -->
+    <!-- THEATER MODAL -->
     <div id="theater-modal" class="modal-backdrop cinema-mode">
         <div class="theater-wrapper">
             <button class="btn-close-theater" id="btn-close-theater">✕</button>
@@ -270,15 +274,16 @@
         </div>
     </div>
 
+    <!-- LOGIN MODAL -->
     <div id="login-modal" class="modal-backdrop">
         <div class="modal-card">
-            <h3 class="modal-title">🔑 Restricted Access</h3>
+            <h3 class="modal-title" style="color: var(--station-red);">⚠️ Restricted Access</h3>
             <div class="form-wrapper">
                 <input type="email" id="mod-email" placeholder="Dispatcher Email..." class="mb-1">
                 <input type="password" id="mod-pass" placeholder="Authorization Code..." class="mb-1">
                 <div class="form-actions">
                     <button type="button" id="btn-close-login" class="btn-secondary">Abort</button>
-                    <button type="button" id="submit-login-btn" class="btn-primary">Authenticate</button>
+                    <button type="button" id="submit-login-btn" class="btn-primary" style="background:var(--station-red); color:#fff; border-color:#991b1b;">Authenticate</button>
                 </div>
             </div>
         </div>
