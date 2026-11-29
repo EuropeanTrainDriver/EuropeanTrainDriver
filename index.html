@@ -110,10 +110,8 @@
                 <li><button class="nav-item" data-target="section-about">Data</button></li>
             </ul>
             <div class="nav-actions">
-                <!-- ISPRAVLJENO: Uprošćen kontejner za radio da bi uvek bio vidljiv -->
                 <div class="global-radio-container">
                     <span class="radio-icon">📻</span>
-                    <!-- OBAVEZAN 'controls' atribut i resetovani stilovi -->
                     <audio id="station-radio" controls volume="0.5" style="width: 150px; height: 30px;"></audio>
                 </div>
                 
@@ -142,7 +140,7 @@
                     <h3 class="mod-subtitle">1. Authorize New Route (Video)</h3>
                     <div class="mod-form-wrapper" style="margin-bottom: 2rem;">
                         <div class="mod-grid">
-                            <input type="url" id="video-url" placeholder="Enter YouTube URL..." required>
+                            <input type="url" id="video-url" placeholder="Enter YouTube URL..." required class="glass-input">
                             <select id="video-category" class="glass-input">
                                 <option value="High-Speed Rail">🚄 High-Speed Rail</option>
                                 <option value="Freight Trains">🚂 Freight Trains</option>
@@ -158,8 +156,7 @@
                     <h3 class="mod-subtitle">2. Global Radio Frequency</h3>
                     <div class="mod-form-wrapper">
                         <div class="mod-grid">
-                            <!-- Uputstvo za HTTPS -->
-                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (MORA BITI HTTPS://)..." class="glass-input">
+                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (HTTPS Only)..." class="glass-input">
                             <button id="set-radio-btn" class="btn-secondary">Lock Frequency</button>
                         </div>
                     </div>

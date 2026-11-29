@@ -200,27 +200,22 @@ window.addEventListener('load', () => {
     }, 1500);
 });
 
-// --- 🌟 GLOBAL RADIO LOGIC & VALIDATION (NAPREDNA POPRAVKA) ---
+// --- GLOBAL RADIO LOGIC ---
 db.collection("settings").doc("radio").onSnapshot((doc) => {
     if(doc.exists) {
         const player = document.getElementById("station-radio");
         const newUrl = doc.data().url;
         
         if(player && newUrl && player.src !== newUrl) {
-            // Prvo gasimo trenutni stream potpuno
             player.pause();
             player.removeAttribute('src'); 
             player.load();
-            
-            // Dodeljujemo novi URL
             player.src = newUrl;
             
-            // Hvatamo grešku ako browser ne može da otvori link (CORS, pogrešan format)
             player.onerror = function() {
                 showToast("GRESKA: Browser ne može da pusti ovaj radio link (Netačan format ili CORS).", "error");
             };
 
-            // Pokušavamo da pripremimo plejer
             try {
                 player.load(); 
                 showToast("Radio Link Primljen. Klikni 'Play' dugme u plejeru.", "success");
@@ -235,17 +230,13 @@ document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
     
-    if (!url) {
-        return;
-    }
+    if (!url) return;
     
-    // Obavezna provera HTTPS-a (CORS zaštita)
     if (url.startsWith("http://")) {
         showToast("UPOZORENJE: Link MORA početi sa 'https://' inače ga pretraživač blokira!", "error");
         return;
     }
     
-    // Provera da li je korisnik greškom ubacio YouTube link
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
         showToast("GRESKA: Youtube linkovi ovde NE RADE. Ubaci direktan stream (mp3/aac).", "error");
         return;
@@ -291,7 +282,7 @@ document.querySelectorAll('.nav-item').forEach(btn => {
     });
 });
 
-// --- AUTHENTICATION & SECURITY LOCKDOWN ---
+// --- AUTHENTICATION & SECURITY ---
 auth.onAuthStateChanged((user) => {
     isModerator = !!user;
     document.getElementById("mod-btn").textContent = isModerator ? "🔓 Logout" : "🔒 Access";
