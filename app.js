@@ -13,10 +13,11 @@ let isModerator = false;
 let activeCategory = "All";
 let currentUserNick = "";
 let emergencyActive = false;
+let isMutedForMe = false; // Status mutiranja za moderatora
 const sessionId = "GUEST_" + Math.random().toString(36).substr(2, 9);
 
 // =======================================================
-// ADVANCED CHAT DJ LOGIC (PLAYLIST & AUTOPLAY FIX)
+// ADVANCED CHAT DJ LOGIC (PLAYLIST, SHUFFLE & MUTE)
 // =======================================================
 const tag = document.createElement('script');
 tag.src = "https://www.youtube.com/iframe_api";
@@ -49,8 +50,16 @@ function applyDjLogic() {
         const isChatActive = document.getElementById("section-chat").classList.contains("active-section");
         if(isChatActive) {
             djPlayer.loadVideoById(latestDjVideoId);
+            
+            // Ako je moderator mutirao pesmu za sebe, utišavamo plejer
+            if(isModerator && isMutedForMe) {
+                djPlayer.mute();
+            } else {
+                djPlayer.unMute();
+            }
+
             setTimeout(() => {
-                if(djPlayer.getPlayerState() !== 1 && btnSync) { 
+                if(djPlayer.getPlayerState() !== 1 && btnSync && (!isModerator || !isMutedForMe)) { 
                     btnSync.style.display = "block";
                 } else if(btnSync) {
                     btnSync.style.display = "none";
@@ -82,12 +91,15 @@ document.getElementById("btn-sync-dj")?.addEventListener("click", (e) => {
 });
 
 // =======================================================
-// DJ PLAYLIST MENADŽER
+// DJ PLAYLIST MENADŽER (DODAVANJE, BRISANJE, SHUFFLE)
 // =======================================================
+let currentPlaylistSongs = [];
+
 db.collection("dj_playlist").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
     const list = document.getElementById("dj-playlist");
     if(!list) return;
     list.innerHTML = "";
+    currentPlaylistSongs = [];
     
     if(snapshot.empty) {
         list.innerHTML = `<div style="color: var(--text-muted); text-align: center; margin-top: 40px; font-size: 0.85rem;">Playlist is empty. Add links above.</div>`;
@@ -96,18 +108,21 @@ db.collection("dj_playlist").orderBy("timestamp", "asc").onSnapshot((snapshot) =
 
     snapshot.forEach(doc => {
         const data = doc.data();
+        currentPlaylistSongs.push({ id: doc.id, videoId: data.videoId, title: data.title });
+        
         list.innerHTML += `
             <div class="dj-playlist-item">
                 <span class="dj-playlist-title" title="${data.title}">🎵 ${data.title}</span>
                 <div class="dj-playlist-actions">
                     <button class="btn-play-song" onclick="playDjSong('${data.videoId}')">▶ Play</button>
-                    <button class="btn-remove-song" onclick="deleteDoc('dj_playlist', '${doc.id}')">✖</button>
+                    <button class="btn-remove-song" onclick="deleteDjSong('${doc.id}')">✖</button>
                 </div>
             </div>
         `;
     });
 });
 
+// Dodavanje pesme sa očitavanjem imena
 document.getElementById("btn-add-dj-playlist")?.addEventListener("click", async () => {
     if(!isModerator) return;
     const urlInput = document.getElementById("dj-youtube-url");
@@ -128,18 +143,59 @@ document.getElementById("btn-add-dj-playlist")?.addEventListener("click", async 
         });
         
         urlInput.value = "";
-        showToast("Pesma uspesno dodata u Playlistu!", "success");
+        showToast("Pesma uspešno dodata u playlistu!", "success");
     } catch (err) {
         urlInput.value = "";
         showToast("Greška pri učitavanju naziva.", "error");
     }
 });
 
+// 🌟 BRISANJE PESME NA KLIK X
+window.deleteDjSong = function(docId) {
+    if(!isModerator) return;
+    db.collection("dj_playlist").doc(docId).delete()
+    .then(() => showToast("Pesma obrisana iz plejliste."))
+    .catch(err => showToast("Greška pri brisanju", "error"));
+}
+
+// 🌟 PUŠTANJE ODREĐENE PESME
 window.playDjSong = function(videoId) {
     if(!isModerator) return;
     db.collection("settings").doc("chat_dj").set({ videoId: videoId, timestamp: Date.now() });
     showToast("Pesma se emituje uživo!", "success");
 }
+
+// 🌟 NASUMIČNO PUŠTANJE (SHUFFLE IZ PLEJLISTE)
+document.getElementById("btn-shuffle-dj")?.addEventListener("click", () => {
+    if(!isModerator) return;
+    if(currentPlaylistSongs.length === 0) return showToast("Plejlista je prazna!", "warning");
+    
+    const randomIndex = Math.floor(Math.random() * currentPlaylistSongs.length);
+    const randomSong = currentPlaylistSongs[randomIndex];
+    
+    playDjSong(randomSong.videoId);
+    showToast(`Nasumično pušteno: ${randomSong.title}`, "success");
+});
+
+// 🌟 MUTE ZA MODERATORA (Samo tebi se utišava zvuk)
+document.getElementById("btn-mute-dj")?.addEventListener("click", (e) => {
+    if(!isModerator) return;
+    isMutedForMe = !isMutedForMe;
+    
+    if(djPlayer && djPlayer.mute && djPlayer.unMute) {
+        if(isMutedForMe) {
+            djPlayer.mute();
+            e.target.style.background = "#3b82f6";
+            e.target.style.color = "#fff";
+            showToast("DJ je utišan samo za tebe.");
+        } else {
+            djPlayer.unMute();
+            e.target.style.background = "transparent";
+            e.target.style.color = "#3b82f6";
+            showToast("DJ je ponovo uključen za tebe.");
+        }
+    }
+});
 
 document.getElementById("btn-stop-dj")?.addEventListener("click", () => {
     if(!isModerator) return;
@@ -272,7 +328,7 @@ document.querySelectorAll('.nav-item').forEach(btn => {
                 djPlayer.playVideo();
                 setTimeout(() => {
                     const btnSync = document.getElementById("btn-sync-dj");
-                    if(djPlayer.getPlayerState() !== 1 && btnSync) btnSync.style.display = "block";
+                    if(djPlayer.getPlayerState() !== 1 && btnSync && (!isModerator || !isMutedForMe)) btnSync.style.display = "block";
                 }, 1000);
             } else {
                 djPlayer.pauseVideo();

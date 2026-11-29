@@ -277,12 +277,15 @@
             <!-- DJ PLAYLIST PANEL I ZVUČNI EFEKTI (VIDI SAMO MODERATOR) -->
             <div id="mod-soundboard" class="mod-panel mod-only-element" style="padding: 1rem 1.5rem; background: rgba(0,0,0,0.4); border-bottom: 1px solid var(--glass-border);">
                 
-                <h3 style="color:var(--signal-yellow); font-size: 1rem; margin-bottom: 10px;">🎧 Chat DJ (Audio Playlist)</h3>
+                <h3 style="color:var(--signal-yellow); font-size: 1rem; margin-bottom: 10px;">🎧 Chat DJ (Audio Playlist & Controls)</h3>
                 
                 <div class="input-row" style="margin-bottom: 10px;">
                     <input type="url" id="dj-youtube-url" placeholder="YouTube URL pesme..." class="glass-input" style="margin:0;">
                     <button id="btn-add-dj-playlist" class="btn-primary" style="width: auto; background: var(--signal-yellow); color: #000;">+ Add</button>
+                    <button id="btn-shuffle-dj" class="btn-secondary" style="width: auto; border-color: var(--signal-yellow); color: var(--signal-yellow);">🔀 Shuffle</button>
                     <button id="btn-stop-dj" class="btn-secondary" style="width: auto; border-color: var(--station-red); color: var(--station-red);">Stop All</button>
+                    <!-- 🌟 NOVO: Dugme za utišavanje samo tebi -->
+                    <button id="btn-mute-dj" class="btn-secondary" style="width: auto; border-color: #3b82f6; color: #3b82f6;">🔇 Mute For Me</button>
                 </div>
 
                 <div id="dj-playlist" class="dj-playlist-container glass-input" style="height: 140px; overflow-y: auto; padding: 10px; margin-bottom: 15px; border-color: rgba(250,204,21,0.3);">
