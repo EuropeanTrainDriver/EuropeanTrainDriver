@@ -6,7 +6,6 @@
     <meta name="description" content="European Train Driver - Official world-class railway simulation hub.">
     <title>European Train Driver | Premium Simulation Portal</title>
     
-    <!-- ISPRAVLJENO: Povezivanje CSS fajlova u istom folderu -->
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="animations.css">
     
@@ -16,7 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
-    <!-- 🌟 ATMOSPHERIC LAYERS -->
+    <!-- ATMOSPHERIC LAYERS -->
     <div class="dynamic-bg"></div>
     <div class="steam-layer"></div>
     <div class="weather-overlay" id="weather-overlay"></div>
@@ -29,12 +28,12 @@
     <div class="vignette-overlay"></div>
     <div class="embers-overlay"></div> 
 
-    <!-- 🌟 SIFA EMERGENCY ALARM -->
+    <!-- SIFA EMERGENCY ALARM -->
     <div class="emergency-alarm-overlay" id="emergency-alarm">
         <div class="alarm-text">EMERGENCY STOP<br><span style="font-size: 0.5em;">SIFA ACTIVATED</span></div>
     </div>
 
-    <!-- 🌟 ADVANCED CAB CONTROLS HUD -->
+    <!-- ADVANCED CAB CONTROLS HUD -->
     <div class="hud-container hide-mobile">
         <div class="cab-switches glass-panel-light">
             <button id="btn-cab-light" class="cab-switch-btn" title="Cab Light">💡</button>
@@ -84,7 +83,7 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- 🌟 TOP DISPATCH TICKER (PREMIUM LED MATRIX) -->
+    <!-- TOP DISPATCH TICKER -->
     <div class="dispatch-ticker">
         <span class="signal-indicator"><span class="signal-dot"></span> SECURE UPLINK</span>
         <span>•</span>
@@ -93,7 +92,7 @@
         <span style="color: #fff;">SYNC TIME: <span id="dispatch-clock">00:00:00</span></span>
     </div>
 
-    <!-- 🌟 PREMIUM GLASS NAVIGATION -->
+    <!-- NAVIGATION -->
     <nav class="top-nav glass-panel-nav" id="main-nav">
         <div class="brand">
             <img id="yt-profile-pic" src="image_a12c93.jpg" alt="ETD Logo" class="brand-logo">
@@ -111,9 +110,11 @@
                 <li><button class="nav-item" data-target="section-about">Data</button></li>
             </ul>
             <div class="nav-actions">
+                <!-- ISPRAVLJENO: Uprošćen kontejner za radio da bi uvek bio vidljiv -->
                 <div class="global-radio-container">
                     <span class="radio-icon">📻</span>
-                    <audio id="station-radio" controls volume="0.5" class="custom-audio-player"></audio>
+                    <!-- OBAVEZAN 'controls' atribut i resetovani stilovi -->
+                    <audio id="station-radio" controls volume="0.5" style="width: 150px; height: 30px;"></audio>
                 </div>
                 
                 <a href="https://www.youtube.com/@EuropeanTrainDriver" target="_blank" class="btn-yt-subscribe nav-btn-small">▶ Subscribe</a>
@@ -157,7 +158,8 @@
                     <h3 class="mod-subtitle">2. Global Radio Frequency</h3>
                     <div class="mod-form-wrapper">
                         <div class="mod-grid">
-                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (must be HTTPS)..." class="glass-input">
+                            <!-- Uputstvo za HTTPS -->
+                            <input type="url" id="radio-url-input" placeholder="Audio Stream URL (MORA BITI HTTPS://)..." class="glass-input">
                             <button id="set-radio-btn" class="btn-secondary">Lock Frequency</button>
                         </div>
                     </div>
@@ -355,7 +357,6 @@
         </div>
     </div>
 
-    <!-- ISPRAVLJENO: Skripte se ucitavaju iz istog foldera -->
     <script src="audioEngine.js"></script>
     <script src="app.js"></script>
 </body>
