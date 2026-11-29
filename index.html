@@ -81,6 +81,11 @@
     <audio id="sound-announce" src="https://assets.mixkit.co/active_storage/sfx/2481/2481-preview.mp3" preload="auto"></audio>
     <audio id="sound-alarm" src="https://assets.mixkit.co/active_storage/sfx/992/992-preview.mp3" preload="auto"></audio>
 
+    <!-- NEVIDLJIVI DJ YOUTUBE PLAYER -->
+    <div id="dj-player-container" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; visibility: hidden;">
+        <div id="dj-yt-player"></div>
+    </div>
+
     <div id="toast-container" class="toast-container"></div>
 
     <!-- TOP DISPATCH TICKER -->
@@ -265,27 +270,41 @@
             <div class="chat-header">
                 <h2>💬 Dispatch Comms Terminal</h2>
             </div>
-            <div id="mod-soundboard" class="mod-panel mod-only-element" style="padding: 1rem 1.5rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--glass-border);">
-                <h3 style="color:var(--station-red); font-size: 1rem; margin-bottom: 10px;">🎛️ Terminal SFX Override (Global)</h3>
+            
+            <!-- DJ PANEL I ZVUČNI EFEKTI (VIDI SAMO MODERATOR) -->
+            <div id="mod-soundboard" class="mod-panel mod-only-element" style="padding: 1rem 1.5rem; background: rgba(0,0,0,0.4); border-bottom: 1px solid var(--glass-border);">
+                
+                <h3 style="color:var(--signal-yellow); font-size: 1rem; margin-bottom: 10px;">🎧 Chat DJ (Audio Only YouTube)</h3>
+                <div class="input-row" style="margin-bottom: 15px;">
+                    <input type="url" id="dj-youtube-url" placeholder="YouTube URL za Chat..." class="glass-input" style="margin:0;">
+                    <button id="btn-play-dj" class="btn-primary" style="width: auto;">Play to All</button>
+                    <button id="btn-stop-dj" class="btn-secondary" style="width: auto; border-color: var(--station-red); color: var(--station-red);">Stop</button>
+                </div>
+
+                <h3 style="color:var(--station-red); font-size: 1rem; margin-bottom: 10px;">🎛️ Terminal SFX Override</h3>
                 <div class="tabs">
                     <button id="sfx-horn" class="btn-primary nav-btn-small">🚂 Horn</button>
                     <button id="sfx-announce" class="btn-secondary nav-btn-small" style="color: var(--signal-yellow); border-color: var(--signal-yellow);">📢 Announce</button>
                 </div>
             </div>
+
             <div class="chat-layout">
                 <div class="chat-main">
                     <div id="chat-messages" class="chat-messages terminal-bg">
                         <div class="empty-msg">SYSTEM READY. AWAITING CONNECTION... ENTER CALLSIGN BELOW.</div>
                     </div>
-                    <div class="chat-input-area">
-                        <div class="emoji-bar" id="emoji-bar">
-                            <span class="emoji">😀</span> <span class="emoji">🚂</span> <span class="emoji">🚆</span> 
-                            <span class="emoji">🛤️</span> <span class="emoji">🚨</span> <span class="emoji">⚠️</span>
+                    
+                    <div class="chat-input-area" style="position: relative;">
+                        <!-- FOLDER SA 50 EMODŽIJA -->
+                        <div id="emoji-picker" class="emoji-picker-container hidden">
+                            <!-- JS će ovde generisati 50 emodžija -->
                         </div>
+                        
                         <div class="input-row">
-                            <input type="text" id="chat-nickname" placeholder="Callsign..." class="chat-nick glass-input" maxlength="15">
-                            <input type="text" id="chat-input" placeholder="Transmit data..." class="chat-text glass-input" disabled>
-                            <button id="send-chat-btn" class="btn-primary" disabled>SEND</button>
+                            <button id="btn-emoji-toggle" class="btn-secondary" style="width:50px; font-size: 1.2rem; padding: 0;">😊</button>
+                            <input type="text" id="chat-nickname" placeholder="Callsign..." class="chat-nick glass-input" maxlength="15" style="margin:0;">
+                            <input type="text" id="chat-input" placeholder="Transmit data..." class="chat-text glass-input" disabled style="margin:0;">
+                            <button id="send-chat-btn" class="btn-primary" disabled style="margin:0; width:auto; padding: 0 1.5rem;">SEND</button>
                         </div>
                     </div>
                 </div>
@@ -313,7 +332,7 @@
         </div>
     </section>
 
-    <!-- SUBSCRIBE MODAL -->
+    <!-- MODALS (LOGIN, THEATER, SUBSCRIBE) -->
     <div id="subscribe-modal" class="modal-backdrop">
         <div class="modal-card glass-panel">
             <h3 class="modal-title" style="color: var(--signal-yellow); font-size: 1.5rem;">⭐ Become an Official Driver</h3>
@@ -328,7 +347,6 @@
         </div>
     </div>
 
-    <!-- THEATER MODAL -->
     <div id="theater-modal" class="modal-backdrop cinema-mode">
         <div class="glitch-overlay"></div> 
         <div class="theater-wrapper">
@@ -339,7 +357,6 @@
         </div>
     </div>
 
-    <!-- LOGIN MODAL -->
     <div id="login-modal" class="modal-backdrop">
         <div class="modal-card glass-panel">
             <h3 class="modal-title" style="color: var(--station-red); font-size: 1.5rem;">⚠️ Restricted Access</h3>
