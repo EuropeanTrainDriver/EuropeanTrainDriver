@@ -13,11 +13,20 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
-    <!-- ATMOSPHERIC LAYERS -->
+    <!-- ATMOSPHERIC LAYERS (World-Class Effects) -->
     <div class="dynamic-bg"></div>
+    <div class="steam-layer"></div> <!-- NOVA DINAMIČKA PARA -->
     <div class="film-grain"></div>
     <div class="vignette-overlay"></div>
-    <div class="embers-overlay"></div>
+    <div class="embers-overlay"></div> 
+
+    <!-- LOCOMOTIVE THROTTLE SCROLL INDICATOR -->
+    <div class="throttle-ui hide-mobile">
+        <div class="throttle-track">
+            <div class="throttle-handle" id="throttle-handle">≡</div>
+        </div>
+        <div class="throttle-label">POWER</div>
+    </div>
 
     <div id="boot-sequence" class="boot-sequence">
         <div class="boot-content">
@@ -34,10 +43,19 @@
 
     <div id="toast-container" class="toast-container"></div>
 
+    <!-- TOP DISPATCH TICKER (LED MATRIX) -->
+    <div class="dispatch-ticker">
+        <span class="signal-indicator"><span class="signal-dot"></span> SECURE UPLINK</span>
+        <span>•</span>
+        <span>EUROPEAN TRAIN DRIVER CENTRAL DISPATCH</span>
+        <span>•</span>
+        <span id="ticker-latest">WAITING FOR NETWORK DATA...</span>
+    </div>
+
     <!-- PREMIUM NAVIGATION -->
     <nav class="top-nav glass-panel-nav">
         <div class="brand">
-            <!-- YOUTUBE PROFILE PICTURE (Mora biti u folderu sa ovim imenom) -->
+            <!-- YOUTUBE PROFILE PICTURE -->
             <img id="yt-profile-pic" src="image_a12c93.jpg" alt="ETD Logo" class="brand-logo">
             🚆 ETD <span>Network</span>
         </div>

@@ -13,6 +13,21 @@ let isModerator = false;
 let activeCategory = "All";
 let currentUserNick = "";
 
+// --- LOCOMOTIVE THROTTLE SCROLL LOGIC ---
+window.addEventListener('scroll', () => {
+    const scrollTotal = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPos = window.scrollY;
+    
+    if(scrollTotal > 0) {
+        const scrollPercent = scrollPos / scrollTotal;
+        const handle = document.getElementById('throttle-handle');
+        if(handle) {
+            // Pomera ručicu od vrha (0%) do dna (približno 90% kako ne bi ispala)
+            handle.style.top = `${scrollPercent * 90}%`; 
+        }
+    }
+});
+
 // --- MOBILE MENU LOGIC ---
 const mobileBtn = document.getElementById('mobile-menu-toggle');
 const navContent = document.getElementById('nav-content');
@@ -31,12 +46,11 @@ window.addEventListener('load', () => {
 // --- GLOBAL RADIO LOGIC & VALIDATION ---
 db.collection("settings").doc("radio").onSnapshot((doc) => {
     if(doc.exists) {
-        // Selektujemo direktno audio element, a NE source tag
         const player = document.getElementById("station-radio");
         const newUrl = doc.data().url;
         if(player.src !== newUrl) {
             player.src = newUrl;
-            player.load(); // Prisilno učitava novi link
+            player.load(); 
             showToast("Global Radio Station Updated!", "success");
         }
     }
@@ -45,12 +59,10 @@ db.collection("settings").doc("radio").onSnapshot((doc) => {
 document.getElementById("set-radio-btn")?.addEventListener("click", () => {
     if (!isModerator) return;
     const url = document.getElementById("radio-url-input").value.trim();
-    
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
         showToast("ERROR: Ne možete koristiti YouTube linkove za radio. Ubacite direktan stream link.", "error");
         return;
     }
-    
     if (url) {
         db.collection("settings").doc("radio").set({ url: url });
         document.getElementById("radio-url-input").value = "";
